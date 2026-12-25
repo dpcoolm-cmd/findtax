@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { PartnerRechargeRequestForm } from "@/components/PartnerRechargeRequestForm";
 import { FOUNDING_PARTNER_MEMBER_CAP } from "@/config/partner-program";
 import { getLeadUnlockCharge } from "@/lib/lead-pricing";
@@ -98,7 +99,7 @@ export function PartnerDashboardClient() {
     if (!sessionData.session) {
       setProfile(null);
       setLeads([]);
-      setError("로그인이 필요합니다. 입점 신청 페이지에서 계정을 만든 뒤 다시 방문해 주세요.");
+      window.location.assign("/partner/login");
       return;
     }
 
@@ -159,17 +160,25 @@ export function PartnerDashboardClient() {
   }, []);
 
   useEffect(() => {
-    void refresh();
+    void refresh().catch(() => setError("상담을 불러오지 못했습니다. 잠시 후 새로고침해 주세요."));
   }, [refresh]);
 
   useEffect(() => {
-    if (!profile || profile.status !== "approved") return;
-    const id = window.setInterval(() => setNowTick(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, [profile]);
+    if (profile?.status !== "approved") return;
+    const update = () => {
+      setNowTick(Date.now());
+      if (document.visibilityState === "visible") void refresh().catch(() => setError("새 상담을 불러오지 못했습니다. 새로고침해 주세요."));
+    };
+    const id = window.setInterval(update, 30_000);
+    window.addEventListener("focus", update);
+    return () => { window.clearInterval(id); window.removeEventListener("focus", update); };
+  }, [profile?.id, profile?.status, refresh]);
 
   async function unlock(lead: LeadItem) {
     if (!profile) return;
+    if (lead.match_status === "expired" || lead.match_status === "rejected" || (lead.expires_at && Date.parse(lead.expires_at) <= Date.now())) {
+      setUnlockHint("배정이 만료되거나 거절된 상담입니다. 새로고침해 주세요."); return;
+    }
     setBusyLead(lead.lead_id);
     setUnlockHint(null);
     setFeedbackDone(false);
@@ -183,8 +192,13 @@ export function PartnerDashboardClient() {
         founderDiscountActive: discountActive,
       });
 
-      const { data, error: uErr } = await supabase.rpc("rpc_partner_unlock_lead", {
-        p_lead_id: lead.lead_id,
+      const quoteResult = await supabase.rpc("rpc_partner_lead_quote", { p_lead_id: lead.lead_id });
+      const quote = quoteResult.data as { ok?: boolean; points?: number; already_unlocked?: boolean } | null;
+      if (quoteResult.error || !quote?.ok || typeof quote.points !== "number") { setUnlockHint("열람 비용·배정 상태를 확인하지 못했습니다. 새로고침 후 다시 시도해 주세요."); return; }
+      if (quote.already_unlocked) { await refresh(); return; }
+      if (!window.confirm(`이 상담 연락처를 열람하면 ${quote.points.toLocaleString("ko-KR")}P가 차감됩니다. 수임·계약 성사를 보장하지 않습니다. 열람하시겠습니까?`)) return;
+      const { data, error: uErr } = await supabase.rpc("rpc_partner_unlock_lead_quoted", {
+        p_lead_id: lead.lead_id, p_expected_points: quote.points,
       });
       if (uErr) {
         setUnlockHint(uErr.message);
@@ -199,7 +213,7 @@ export function PartnerDashboardClient() {
       };
       if (body?.ok) {
         await refresh();
-        setFeedbackLeadId(lead.lead_id);
+        setUnlockHint("연락처를 열람했습니다. 고객에게 연락한 뒤 상담 결과를 남겨 주세요.");
         setFeedbackText("");
         setFeedbackDone(false);
         return;
@@ -210,7 +224,9 @@ export function PartnerDashboardClient() {
         );
         return;
       }
-      setUnlockHint(body?.error ?? "Unlock에 실패했습니다.");
+      setUnlockHint(body?.error === "price_changed" ? "열람 비용이 변경됐습니다. 다시 확인해 주세요. 포인트는 차감하지 않았습니다." : body?.error === "assignment_expired" ? "배정이 만료되었습니다. 포인트는 차감하지 않았습니다." : "열람하지 못했습니다. 새로고침 후 다시 확인해 주세요.");
+    } catch {
+      setUnlockHint("처리 결과를 확인하지 못했습니다. 새로고침하여 열람·잔액 상태를 먼저 확인해 주세요.");
     } finally {
       setBusyLead(null);
     }
@@ -267,6 +283,12 @@ export function PartnerDashboardClient() {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap gap-4 text-sm">
+        <button type="button" className="underline" onClick={() => void refresh().catch(() => setError("불러오지 못했습니다. 다시 시도해 주세요."))}>상담 새로고침</button>
+        <Link href="/support" className="underline">배정·결제 문의</Link>
+        <button type="button" className="underline" onClick={async () => { await createBrowserClient().auth.signOut(); window.location.assign("/partner/login"); }}>로그아웃</button>
+      </div>
+      {error && <p role="alert" className="text-red-700">{error}</p>}
       {profile?.status === "approved" && todayLine ? (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-950 shadow-sm">
           오늘 내 지역 신규 상담: {todayLine}
@@ -490,7 +512,7 @@ export function PartnerDashboardClient() {
                 </td>
                 <td className="px-3 py-2">
                   {l.unlocked ? (
-                    <span className="text-neutral-900">{l.phone ?? "-"}</span>
+                    <a href={`tel:${(l.phone ?? "").replace(/[^0-9+]/g, "")}`} className="text-neutral-900 underline">{l.phone ?? "-"}</a>
                   ) : (
                     <span className="text-neutral-400">잠금</span>
                   )}
@@ -508,14 +530,14 @@ export function PartnerDashboardClient() {
                   {!l.unlocked && profile?.status === "approved" ? (
                     <button
                       type="button"
-                      disabled={busyLead === l.lead_id}
+                      disabled={busyLead !== null || l.match_status === "expired" || l.match_status === "rejected" || Boolean(l.expires_at && Date.parse(l.expires_at) <= nowTick)}
                       onClick={() => void unlock(l)}
                       className="rounded-lg bg-brand px-2 py-1 text-xs font-semibold text-ink hover:bg-brand-light disabled:opacity-50"
                     >
                       {busyLead === l.lead_id ? "처리 중…" : unlockLabel}
                     </button>
                   ) : l.unlocked ? (
-                    <span className="text-xs text-emerald-700">열람 완료</span>
+                    <button type="button" className="text-xs text-emerald-700 underline" onClick={() => { setFeedbackLeadId(l.lead_id); setFeedbackDone(false); setFeedbackText(""); }}>상담 후 결과 남기기</button>
                   ) : (
                     <span className="text-xs text-neutral-500">승인 후 가능</span>
                   )}

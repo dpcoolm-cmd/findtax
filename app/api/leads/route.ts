@@ -1,3 +1,4 @@
+import { hasLeadConsent, LEAD_CONSENT_VERSION, LEAD_COLLECTION_NOTICE, LEAD_SHARING_NOTICE } from "@/config/lead-consent";
 import { NextResponse } from "next/server";
 import {
   BOOKKEEPING_ACCOUNTANT_VALUES,
@@ -47,6 +48,7 @@ export async function POST(req: Request) {
   }
 
   const o = body as Record<string, unknown>;
+  if (!hasLeadConsent(o)) return NextResponse.json({ error: "개인정보 수집·이용 및 세무사 제공 동의를 확인한 후 다시 신청해 주세요." }, { status: 400 });
   const name = typeof o.name === "string" ? o.name : "";
   const phone = typeof o.phone === "string" ? o.phone : "";
   const sido = typeof o.sido === "string" ? o.sido : "";
@@ -157,6 +159,9 @@ export async function POST(req: Request) {
   }
 
   const { lead, error } = await insertLeadServer({
+    consentReceipt: { version: LEAD_CONSENT_VERSION, collection: true, sharing: true,
+      recordedAt: new Date().toISOString(), collectionNotice: LEAD_COLLECTION_NOTICE,
+      sharingNotice: LEAD_SHARING_NOTICE, sourcePath },
     name,
     phone,
     email,
@@ -175,7 +180,7 @@ export async function POST(req: Request) {
   });
 
   if (error) {
-    return NextResponse.json({ error }, { status: 500 });
+    return NextResponse.json({ error: "상담 신청을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." }, { status: 503 });
   }
 
   if (lead) {
@@ -220,7 +225,7 @@ export async function POST(req: Request) {
       console.warn("[api/leads] admin notify skipped:", emailResult.reason);
     }
 
-    void notifyAssignedPartnersForLead(lead.id);
+    await notifyAssignedPartnersForLead(lead.id).catch(error => console.error("[lead-notification]", error));
     const userMail = email?.trim();
     if (userMail) {
       void sendLeadUserTaxCalendarEmail({ to: userMail }).then((r) => {

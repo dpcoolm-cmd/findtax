@@ -1,10 +1,12 @@
 import type { Database } from "@/types/database";
-import { createBrowserClient, createServerClient } from "@/lib/supabase";
+import type { Json } from "@/types/database";
+import { createServiceRoleClient } from "@/lib/supabase-service";
 
 export type LeadInsert = Database["public"]["Tables"]["leads"]["Insert"];
 export type LeadRow = Database["public"]["Tables"]["leads"]["Row"];
 
 export interface InsertLeadInput {
+  consentReceipt: Json;
   name: string;
   phone: string;
   email?: string | null;
@@ -29,7 +31,7 @@ export interface InsertLeadResult {
 
 /**
  * leads 테이블은 anon SELECT 정책이 없어 `insert().select()`가 RLS로 막힌다.
- * 그래서 서버 검증을 마친 뒤 SECURITY DEFINER RPC(rpc_submit_lead)로 삽입 + 행 반환을 처리한다.
+ * 그래서 서버 검증을 마친 뒤 서비스 전용 RPC(rpc_submit_consented_lead)로 삽입 + 행 반환을 처리한다.
  */
 function toRpcArgs(
   input: InsertLeadInput,
@@ -62,22 +64,12 @@ function firstLeadRow(data: LeadRow[] | LeadRow | null): LeadRow | null {
 export async function insertLeadServer(
   input: InsertLeadInput,
 ): Promise<InsertLeadResult> {
-  const client = createServerClient();
+  const client = createServiceRoleClient();
   if (!client) {
     return { lead: null, error: "supabase_not_configured" };
   }
 
-  const { data, error } = await client.rpc("rpc_submit_lead", toRpcArgs(input));
-  if (error) return { lead: null, error: error.message };
-  const lead = firstLeadRow(data);
-  return { lead, error: lead ? null : "insert_failed" };
-}
-
-export async function insertLeadBrowser(
-  input: InsertLeadInput,
-): Promise<InsertLeadResult> {
-  const client = createBrowserClient();
-  const { data, error } = await client.rpc("rpc_submit_lead", toRpcArgs(input));
+  const { data, error } = await client.rpc("rpc_submit_consented_lead", { p_payload: toRpcArgs(input), p_consent: input.consentReceipt });
   if (error) return { lead: null, error: error.message };
   const lead = firstLeadRow(data);
   return { lead, error: lead ? null : "insert_failed" };

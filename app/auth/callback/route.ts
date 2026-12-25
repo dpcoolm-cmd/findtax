@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
 function safeNextPath(next: string | null): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return "/";
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\") || /[\x00-\x1f]/.test(next)) return "/";
   return next;
 }
 
@@ -60,5 +60,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(new URL(next, origin));
+  const destination = new URL(next.startsWith("/partner/") ? "/partner/login" : next, origin);
+  destination.searchParams.set("auth_error", "1");
+  return NextResponse.redirect(destination);
 }

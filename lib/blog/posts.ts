@@ -1,4 +1,3 @@
-import { BLOG_ARTICLES_PART36 } from "@/lib/blog/all-posts-part36";
 import { BLOG_ARTICLES_PART1 } from "@/lib/blog/all-posts-part1";
 import { BLOG_ARTICLES_PART2 } from "@/lib/blog/all-posts-part2";
 import { BLOG_ARTICLES_PART3 } from "@/lib/blog/all-posts-part3";
@@ -25,15 +24,6 @@ import { BLOG_ARTICLES_PART23 } from "@/lib/blog/all-posts-part23";
 import { BLOG_ARTICLES_PART24 } from "@/lib/blog/all-posts-part24";
 import { BLOG_ARTICLES_PART25 } from "@/lib/blog/all-posts-part25";
 import { BLOG_ARTICLES_PART26 } from "@/lib/blog/all-posts-part26";
-import { BLOG_ARTICLES_PART27 } from "@/lib/blog/all-posts-part27";
-import { BLOG_ARTICLES_PART28 } from "@/lib/blog/all-posts-part28";
-import { BLOG_ARTICLES_PART29 } from "@/lib/blog/all-posts-part29";
-import { BLOG_ARTICLES_PART30 } from "@/lib/blog/all-posts-part30";
-import { BLOG_ARTICLES_PART32 } from "@/lib/blog/all-posts-part32";
-import { BLOG_ARTICLES_PART33 } from "@/lib/blog/all-posts-part33";
-import { BLOG_ARTICLES_PART34 } from "@/lib/blog/all-posts-part34";
-import { BLOG_ARTICLES_PART35 } from "@/lib/blog/all-posts-part35";
-import { BLOG_ARTICLES_PART31 } from "@/lib/blog/all-posts-part31";
 import { BLOG_ARTICLES_SPONSORED } from "@/lib/blog/all-posts-sponsored";
 import { mergeBlogExtra } from "@/lib/blog/extra-body";
 import type { BlogArticle } from "@/lib/blog/types";
@@ -50,16 +40,6 @@ function finalizeArticle(a: BlogArticle): BlogArticle {
  * 새 파트를 추가할 때는 import 후 이 배열 맨 앞에 넣기만 하면 됩니다.
  */
 const ALL_PARTS: BlogArticle[][] = [
-  BLOG_ARTICLES_PART36,
-  BLOG_ARTICLES_PART35,
-  BLOG_ARTICLES_PART34,
-  BLOG_ARTICLES_PART33,
-  BLOG_ARTICLES_PART32,
-  BLOG_ARTICLES_PART31,
-  BLOG_ARTICLES_PART30,
-  BLOG_ARTICLES_PART29,
-  BLOG_ARTICLES_PART28,
-  BLOG_ARTICLES_PART27,
   BLOG_ARTICLES_PART26,
   BLOG_ARTICLES_PART25,
   BLOG_ARTICLES_PART24,

@@ -1,0 +1,695 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { CalculatorConsultCta } from "@/components/CalculatorConsultCta";
+import { CalculatorEstimateNotice } from "@/components/CalculatorEstimateNotice";
+import { CalculatorTrustSection } from "@/components/calculators/CalculatorTrustSection";
+import { RedFlagHints, type RedFlagHint } from "@/components/calculators/RedFlagHints";
+import {
+  buildSimulationScenarios,
+  SimulationComparison,
+} from "@/components/calculators/SimulationComparison";
+import { parseNonNegativeWonString, parsePositiveWonString } from "@/lib/calculator-input";
+import { bandTransferTax } from "@/lib/calculator-cta-bands";
+import {
+  type AssetType,
+  calculateCapitalGainsFull,
+  type CapitalGainsFullInput,
+} from "@/lib/calculators/capital-gains-estimate";
+import { parseYmd } from "@/lib/calculators/severance-pay";
+
+function won(n: number) {
+  return `${n.toLocaleString("ko-KR")}??;
+}
+
+function formatMoneyInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+  return Number(digits).toLocaleString("ko-KR");
+}
+
+function HelpTip({ text }: { text: string }) {
+  return (
+    <span className="group relative inline-flex cursor-help items-center justify-center">
+      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[#E2E8F0] text-[10px] font-semibold text-neutral-500">
+        ?
+      </span>
+      <span className="pointer-events-none absolute bottom-[calc(100%+10px)] left-1/2 z-20 w-56 -translate-x-1/2 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-[11px] leading-relaxed text-neutral-600 opacity-0 transition-opacity group-hover:opacity-100">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+function InputField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  required,
+  tooltip,
+  helpText,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  required?: boolean;
+  tooltip?: string;
+  helpText?: string;
+}) {
+  return (
+    <label className="block space-y-2">
+      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-800">
+        {label}
+        {required ? <span className="text-[#F59E0B]">*</span> : null}
+        {tooltip ? <HelpTip text={tooltip} /> : null}
+      </span>
+      <input
+        inputMode="numeric"
+        className="h-14 w-full rounded-xl border border-[#E2E8F0] bg-white px-4 text-base text-neutral-900 outline-none transition focus:border-[#F59E0B]"
+        value={value}
+        onChange={(e) => onChange(formatMoneyInput(e.target.value))}
+        placeholder={placeholder ?? "?レ옄留??낅젰"}
+      />
+      {helpText ? <p className="text-sm leading-relaxed text-neutral-600">{helpText}</p> : null}
+    </label>
+  );
+}
+
+function CheckRow({
+  checked,
+  onChange,
+  label,
+  sub,
+  tooltip,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+  sub?: string;
+  tooltip?: string;
+}) {
+  return (
+    <label className="flex items-start gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-4">
+      <input
+        type="checkbox"
+        className="mt-1 h-4 w-4 shrink-0 accent-[#F59E0B]"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span className="space-y-1">
+        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-900">
+          {label}
+          {tooltip ? <HelpTip text={tooltip} /> : null}
+        </span>
+        {sub ? <span className="block text-sm leading-relaxed text-neutral-600">{sub}</span> : null}
+      </span>
+    </label>
+  );
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return <h2 className="text-2xl font-semibold text-neutral-900">{children}</h2>;
+}
+
+function ResultRow({
+  label,
+  value,
+  bold,
+  highlight,
+  sub,
+}: {
+  label: string;
+  value: string;
+  bold?: boolean;
+  highlight?: boolean;
+  sub?: string;
+}) {
+  return (
+    <div
+      className={`flex items-start justify-between gap-4 py-4 ${
+        highlight ? "rounded-xl bg-[#F8FAFC] px-4" : ""
+      }`}
+    >
+      <dt className={`text-sm ${bold ? "font-semibold text-neutral-900" : "text-neutral-600"}`}>
+        {label}
+        {sub ? <span className="mt-1 block text-sm text-neutral-500">{sub}</span> : null}
+      </dt>
+      <dd className={`shrink-0 text-right ${bold ? "text-base font-semibold text-neutral-900" : "text-sm font-medium text-neutral-700"}`}>
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function addYearsToYmd(ymd: string, years: number): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!m) return ymd;
+  const year = Number(m[1]) + years;
+  return `${year.toString().padStart(4, "0")}-${m[2]}-${m[3]}`;
+}
+
+export function TransferTaxCalculator() {
+  const [acquisitionDate, setAcquisitionDate] = useState("");
+  const [transferDate, setTransferDate] = useState("");
+  const [assetType, setAssetType] = useState<AssetType>("house");
+  const [price, setPrice] = useState("");
+  const [cost, setCost] = useState("");
+  const [expense, setExpense] = useState("");
+  const [isOneHouseholdOneHome, setIsOneHouseholdOneHome] = useState(false);
+  const [isUnregistered, setIsUnregistered] = useState(false);
+  const [isMultiHome, setIsMultiHome] = useState(false);
+  const [isAdjustmentZone, setIsAdjustmentZone] = useState(false);
+  const [isInherited, setIsInherited] = useState(false);
+  const [isJointOwnership, setIsJointOwnership] = useState(false);
+
+  const result = useMemo(() => {
+    if (!acquisitionDate || !transferDate) {
+      return {
+        err: null,
+        data: null as ReturnType<typeof calculateCapitalGainsFull> | null,
+        input: null as CapitalGainsFullInput | null,
+      };
+    }
+
+    const parsedPrice = parsePositiveWonString(price);
+    if (!parsedPrice.ok) {
+      return { err: price.trim() ? parsedPrice.error : null, data: null, input: null };
+    }
+
+    const parsedCost = parseNonNegativeWonString(cost);
+    if (!parsedCost.ok) {
+      return { err: parsedCost.error, data: null, input: null };
+    }
+
+    const parsedExpense = parseNonNegativeWonString(expense);
+    if (!parsedExpense.ok) {
+      return { err: parsedExpense.error, data: null, input: null };
+    }
+
+    const input: CapitalGainsFullInput = {
+      acquisitionDate,
+      transferDate,
+      assetType,
+      transferPriceWon: parsedPrice.value,
+      acquisitionCostWon: parsedCost.value,
+      necessaryExpenseWon: parsedExpense.value,
+      isOneHouseholdOneHome,
+      isUnregistered,
+      isMultiHome,
+      isAdjustmentZone,
+      isInherited,
+      isJointOwnership,
+    };
+
+    const data = calculateCapitalGainsFull(input);
+    if (!data) {
+      return { err: "?묐룄?쇱? 痍⑤뱷?쇰낫???ㅼ뿬???댁슂.", data: null, input: null };
+    }
+
+    return { err: null as string | null, data, input };
+  }, [
+    acquisitionDate,
+    assetType,
+    cost,
+    expense,
+    isAdjustmentZone,
+    isInherited,
+    isJointOwnership,
+    isMultiHome,
+    isOneHouseholdOneHome,
+    isUnregistered,
+    price,
+    transferDate,
+  ]);
+
+  const ctaBand = useMemo(
+    () =>
+      result.data ? bandTransferTax(result.data.finalTaxWon, result.data.taxableTransferGainWon) : "low",
+    [result.data],
+  );
+
+  const summary = useMemo(() => {
+    if (!result.data) return null;
+    if (result.data.isExempt) {
+      return `?꾩옱 ?낅젰 湲곗??쇰줈??1?몃? 1二쇳깮 鍮꾧낵??媛?μ꽦???덉뼱 蹂댁뿬?? 蹂댁쑀湲곌컙? ${result.data.holdingDisplay}?낅땲??`;
+    }
+    return `${isJointOwnership ? "蹂몄씤 吏遺?湲곗??쇰줈 " : ""}?묐룄李⑥씡 ${won(result.data.transferGainWon)}, 怨쇱꽭?쒖? ${won(result.data.taxBaseWon)}, ?덉긽 ?몄븸 ${won(result.data.finalTaxWon)} 湲곗??쇰줈 怨꾩궛?덉뼱??`;
+  }, [isJointOwnership, result.data]);
+
+  const headline = useMemo(() => {
+    if (!result.data) return null;
+    if (result.data.isExempt) return "鍮꾧낵??媛?μ꽦???덉뼱 蹂댁뿬??;
+    if (result.data.finalTaxWon >= 50_000_000) return "?멸툑 遺?댁씠 ???몄씠?먯슂";
+    if (result.data.finalTaxWon >= 10_000_000) return "?멸툑 遺?댁쓣 ??踰????댄렣蹂?留뚰빐??;
+    return "?덉긽 ?몄븸??李⑤텇???뺤씤??蹂댁꽭??;
+  }, [result.data]);
+
+  const headlineSub = useMemo(() => {
+    if (!result.data) return null;
+    if (result.data.isExempt) {
+      return "?낅젰??議곌굔??湲곗??쇰줈 媛꾨떒??蹂?寃곌낵?덉슂. ?ㅼ젣 ?좉퀬 ?꾩뿉??鍮꾧낵???붽굔???ㅼ떆 ?뺤씤??蹂댁꽭??";
+    }
+    if (result.data.judgment === "multi_home_adjustment") {
+      return "?ㅼ＜???щ?? 議곗젙??곸????щ????곕씪 ?ㅼ젣 ?몄븸? ?щ씪吏????덉뼱?? ?꾨옒 湲덉븸? 李멸퀬?⑹쑝濡?遊?二쇱꽭??";
+    }
+    return "?낅젰???좎쭨? 湲덉븸??湲곗??쇰줈 怨꾩궛??李멸퀬??寃곌낵?덉슂. ?ㅼ젣 ?좉퀬 ?몄븸怨쇰뒗 李⑥씠媛 ?????덉뼱??";
+  }, [result.data]);
+
+  const caseSummary = useMemo(() => {
+    if (!result.data) return null;
+    if (result.data.isExempt) return "?대쾲 嫄곕옒??鍮꾧낵??媛?μ꽦???믪? 耳?댁뒪濡?蹂댁뿬??";
+    if (result.data.finalTaxWon >= 10_000_000) return "?대쾲 嫄곕옒??議곌굔???곕씪 ?몄븸 李⑥씠媛 ?????덉뼱??";
+    return "?대쾲 嫄곕옒??湲곕낯 ?낅젰媛믪쓣 ??踰????먭???蹂?留뚰븳 耳?댁뒪?덉슂.";
+  }, [result.data]);
+
+  const zeroTaxReason = useMemo(() => {
+    if (!result.data || result.data.finalTaxWon !== 0) return null;
+    if (result.data.isExempt) {
+      return "?꾩옱 ?낅젰 湲곗??쇰줈??1?몃? 1二쇳깮 鍮꾧낵??議곌굔??異⑹”??寃껋쑝濡?媛꾨떒???먮떒?먯뼱??";
+    }
+    return "?꾩옱 ?낅젰 湲곗??쇰줈??怨쇱꽭?쒖? ?먮뒗 ?곗텧?몄븸??0?먯쑝濡?怨꾩궛?먯뼱??";
+  }, [result.data]);
+
+  const acquisitionCostWarning =
+    cost.trim() !== "" &&
+    result.data?.warnings.some((warning) => warning.includes("痍⑤뱷媛?≪씠 0??));
+
+  const confidenceLabel = useMemo(() => {
+    if (!result.data) return null;
+    if (result.data.limitations.length > 0 || result.data.warnings.length > 1) {
+      return "蹂댁닔?곸쑝濡?蹂??꾩슂 ?덉쓬";
+    }
+    return "蹂댄넻";
+  }, [result.data]);
+
+  const redFlagHints = useMemo<RedFlagHint[]>(() => {
+    const hints: RedFlagHint[] = [];
+
+    const acquisition = acquisitionDate ? parseYmd(acquisitionDate) : null;
+    const transfer = transferDate ? parseYmd(transferDate) : null;
+    if (acquisition && transfer && transfer.getTime() > acquisition.getTime()) {
+      const holdingDays = Math.floor((transfer.getTime() - acquisition.getTime()) / 86_400_000);
+      const holdingYears = holdingDays / 365.25;
+      if (holdingYears < 2) {
+        hints.push({
+          id: "holding-period",
+          message: "?좉퉸 ?뺤씤?대낫?몄슂. 2?꾩쓣 ?섍린硫??몄쑉????븘吏????덉뼱??",
+        });
+      }
+    }
+
+    const parsedPrice = parsePositiveWonString(price);
+    const parsedCost = parseNonNegativeWonString(cost);
+    if (cost.trim() !== "" && parsedCost.ok) {
+      const isVeryLowCost =
+        parsedCost.value === 0 ||
+        (parsedPrice.ok && parsedCost.value > 0 && parsedCost.value <= parsedPrice.value * 0.1);
+      if (isVeryLowCost) {
+        hints.push({
+          id: "low-cost",
+          message: "痍⑤뱷媛?≪씠 ??쑝硫??멸툑???ш쾶 怨꾩궛?????덉뼱?? ??踰????뺤씤?대낫?몄슂.",
+        });
+      }
+    }
+
+    const parsedExpense = parseNonNegativeWonString(expense);
+    if (parsedExpense.ok && parsedExpense.value === 0) {
+      hints.push({
+        id: "missing-expense",
+        message: "以묎컻鍮? ?섎━鍮??깆쓣 ?낅젰?섎㈃ ?멸툑??以꾩씪 ???덉쓣 寃?媛숈븘??",
+      });
+    }
+
+    if (isOneHouseholdOneHome) {
+      hints.push({
+        id: "one-home-check",
+        message: "鍮꾧낵??議곌굔? ?뺥솗???뺤씤?댁빞 ?댁슂. ?좉퉸留??ㅼ떆 ?댄렣蹂댁꽭??",
+      });
+    }
+
+    return hints;
+  }, [acquisitionDate, cost, expense, isOneHouseholdOneHome, price, transferDate]);
+
+  const simulationScenarios = useMemo(() => {
+    if (!result.data || !result.input) return [];
+
+    const holdMoreInput: CapitalGainsFullInput = {
+      ...result.input,
+      acquisitionDate: addYearsToYmd(result.input.acquisitionDate, -1),
+    };
+    const holdMoreData = calculateCapitalGainsFull(holdMoreInput);
+
+    return buildSimulationScenarios({
+      input: result.input,
+      currentResult: result.data,
+      oneYearLaterResult: holdMoreData,
+    });
+  }, [result.data, result.input]);
+
+  return (
+    <div className="rounded-xl border border-[#E2E8F0] bg-white px-6 py-16 sm:px-10">
+      <div className="space-y-16">
+        <section className="space-y-8">
+          <SectionTitle>湲곕낯 ?뺣낫</SectionTitle>
+          <div className="grid gap-8 md:grid-cols-2">
+            <label className="block space-y-2">
+              <span className="text-sm font-medium text-neutral-800">
+                痍⑤뱷??<span className="text-[#F59E0B]">*</span>
+              </span>
+              <input
+                type="date"
+                className="h-14 w-full rounded-xl border border-[#E2E8F0] bg-white px-4 text-base text-neutral-900 outline-none transition focus:border-[#F59E0B]"
+                value={acquisitionDate}
+                onChange={(e) => setAcquisitionDate(e.target.value)}
+                max={transferDate || undefined}
+              />
+            </label>
+            <label className="block space-y-2">
+              <span className="text-sm font-medium text-neutral-800">
+                ?묐룄??<span className="text-[#F59E0B]">*</span>
+              </span>
+              <input
+                type="date"
+                className="h-14 w-full rounded-xl border border-[#E2E8F0] bg-white px-4 text-base text-neutral-900 outline-none transition focus:border-[#F59E0B]"
+                value={transferDate}
+                onChange={(e) => setTransferDate(e.target.value)}
+                min={acquisitionDate || undefined}
+              />
+            </label>
+            <label className="block space-y-2 md:col-span-2">
+              <span className="text-sm font-medium text-neutral-800">
+                ?묐룄 ?먯궛 醫낅쪟 <span className="text-[#F59E0B]">*</span>
+              </span>
+              <select
+                className="h-14 w-full rounded-xl border border-[#E2E8F0] bg-white px-4 text-base text-neutral-900 outline-none transition focus:border-[#F59E0B]"
+                value={assetType}
+                onChange={(e) => setAssetType(e.target.value as AssetType)}
+              >
+                <option value="house">二쇳깮</option>
+                <option value="land">?좎?</option>
+                <option value="other">湲고?</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section className="space-y-8">
+          <SectionTitle>湲덉븸 ?낅젰</SectionTitle>
+          <div className="grid gap-8 md:grid-cols-2">
+            <InputField
+              label="?묐룄媛??
+              value={price}
+              onChange={setPrice}
+              required
+              tooltip="????諛쏆? ?ㅼ젣 怨꾩빟 湲덉븸?댁뿉??"
+            />
+            <InputField
+              label="痍⑤뱷媛??
+              value={cost}
+              onChange={setCost}
+              placeholder="?? 850,000,000"
+              tooltip="????吏湲됲븳 ?ㅼ젣 湲덉븡?댁뿉??"
+              helpText="蹂댄넻 留ㅼ닔 怨꾩빟湲덉븡???ｌ뼱?? 痍⑤뱷?몃굹 踰뺣Т鍮??ы븿 ?щ???湲곗???留욎떠 二쇱꽭??"
+            />
+            <InputField
+              label="?꾩슂寃쎈퉬"
+              value={expense}
+              onChange={setExpense}
+              placeholder="?? 15,000,000"
+              tooltip="?묐룄李⑥씡 怨꾩궛?먯꽌 類????덈뒗 鍮꾩슜?댁뿉??"
+              helpText="以묎컻蹂댁닔, 痍⑤뱷?? 踰뺣Т鍮? ?먮낯??吏異??깆씠 ?ы븿?????덉뼱??"
+            />
+            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4">
+              <p className="text-sm text-neutral-600">
+                湲곕낯怨듭젣 <span className="font-semibold text-neutral-900">2,500,000??/span>? ?먮룞 ?곸슜?쇱슂.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-8">
+          <SectionTitle>湲곕낯 議곌굔</SectionTitle>
+          <div className="grid gap-4">
+            <CheckRow
+              checked={isOneHouseholdOneHome}
+              onChange={setIsOneHouseholdOneHome}
+              label="1?몃? 1二쇳깮 鍮꾧낵??
+              tooltip="?몃? 湲곗? 1二쇳깮, 蹂댁쑀쨌嫄곗＜ ?붽굔 ?깆쓣 紐⑤몢 異⑹”?댁빞 ?섎뒗 議곌굔?댁뿉??"
+              sub="吏곸젒 ?붽굔???뺤씤?????좏깮??二쇱꽭?? ?룰컝由щ㈃ 泥댄겕?섏? ?딄퀬 李멸퀬?⑹쑝濡?蹂댁뀛??愿쒖갖?꾩슂."
+            />
+            {isOneHouseholdOneHome ? (
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4">
+                <p className="text-sm font-medium text-neutral-900">??泥댄겕????踰????뺤씤??二쇱꽭??/p>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                  鍮꾧낵??泥댄겕 ?섎굹濡??몄븸???ш쾶 ?щ씪吏????덉뼱?? ?몃? 湲곗?, 蹂댁쑀湲곌컙, 嫄곗＜ ?붽굔??癒쇱? ?뺤씤??蹂댁꽭??
+                </p>
+              </div>
+            ) : null}
+            <CheckRow
+              checked={isJointOwnership}
+              onChange={setIsJointOwnership}
+              label="遺遺 怨듬룞紐낆쓽 (50:50 湲곗?)"
+              sub="怨듬룞紐낆쓽?쇰㈃ 蹂몄씤 吏遺?湲곗? ?몄븸???곕줈 ?뺤씤?????덉뼱??"
+            />
+          </div>
+        </section>
+
+        <details className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5">
+          <summary className="cursor-pointer text-sm font-medium text-neutral-900">
+            異붽? 議곌굔 쨌 怨좉툒 ?듭뀡
+          </summary>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <CheckRow
+              checked={isUnregistered}
+              onChange={(v) => {
+                setIsUnregistered(v);
+                if (v) setIsOneHouseholdOneHome(false);
+              }}
+              label="誘몃벑湲??묐룄"
+              sub="?몄쑉怨?怨듭젣 ?곸슜???ш쾶 ?щ씪吏????덉뼱??"
+            />
+            <CheckRow
+              checked={isMultiHome}
+              onChange={setIsMultiHome}
+              label="?ㅼ＜???щ?"
+              sub="?몃? 湲곗? 2二쇳깮 ?댁긽?몄? ?뺤씤??二쇱꽭??"
+            />
+            <CheckRow
+              checked={isAdjustmentZone}
+              onChange={setIsAdjustmentZone}
+              label="議곗젙??곸???
+              sub="以묎낵???덉쇅 ?щ?媛 ?щ씪吏????덉뼱??"
+            />
+            <CheckRow
+              checked={isInherited}
+              onChange={setIsInherited}
+              label="?곸냽 ?먯궛"
+              sub="?곸냽 ?밸????꾩옱 怨꾩궛??吏곸젒 諛섏쁺?섏? ?딆븘??"
+            />
+          </div>
+        </details>
+
+        {result.err ? (
+          <p className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 text-sm text-neutral-700">
+            {result.err}
+          </p>
+        ) : null}
+
+        {acquisitionCostWarning ? (
+          <p className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 text-sm text-neutral-700">
+            痍⑤뱷媛?≪씠 0?먯쑝濡??낅젰?섏뼱 寃곌낵媛 ?ш쾶 ?쒓끝?????덉뼱??
+          </p>
+        ) : null}
+
+        <RedFlagHints hints={redFlagHints} />
+
+        {result.data ? (
+          <>
+            <section className="space-y-8 rounded-xl border border-[#E2E8F0] bg-white p-8">
+              <div className="space-y-4">
+                <p className="text-2xl font-semibold text-neutral-900">{headline}</p>
+                {headlineSub ? <p className="text-sm text-neutral-600">{headlineSub}</p> : null}
+                {caseSummary ? (
+                  <p className="rounded-xl bg-[#F8FAFC] px-4 py-3 text-sm font-medium text-neutral-800">
+                    ?대쾲 耳?댁뒪 ??以??붿빟: {caseSummary}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-6 py-8">
+                <p className="text-sm text-neutral-600">?덉긽 ?몄븸</p>
+                <p className="mt-3 text-5xl font-bold text-neutral-900">{won(result.data.finalTaxWon)}</p>
+                {isJointOwnership ? (
+                  <span className="mt-4 inline-flex rounded-full bg-[#F59E0B] px-3 py-1 text-sm font-medium text-white">
+                    蹂몄씤 湲곗? ?몄븸 (吏遺?湲곗?)
+                  </span>
+                ) : null}
+                {zeroTaxReason ? <p className="mt-4 text-sm text-neutral-600">{zeroTaxReason}</p> : null}
+              </div>
+
+              <p className="text-sm leading-relaxed text-neutral-600">
+                蹂댁쑀湲곌컙 {result.data.holdingDisplay}, ?묐룄李⑥씡 {won(result.data.transferGainWon)}, 怨쇱꽭?쒖? {won(result.data.taxBaseWon)}??湲곗??쇰줈 怨꾩궛?덉뼱??
+              </p>
+
+              <div className="grid gap-6 md:grid-cols-3">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5">
+                  <p className="text-sm text-neutral-600">媛꾩씠 怨꾩궛 湲곗?</p>
+                  <p className="mt-2 text-sm font-medium text-neutral-900">?쇰컲?곸씤 ?곹솴 湲곗?</p>
+                </div>
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5">
+                  <p className="text-sm text-neutral-600">?뺥솗??/p>
+                  <p className="mt-2 text-sm font-medium text-neutral-900">{confidenceLabel}</p>
+                </div>
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5">
+                  <p className="text-sm text-neutral-600">蹂듭옟 議곌굔 諛섏쁺</p>
+                  <p className="mt-2 text-sm font-medium text-neutral-900">?쇰? ?밸???誘몃컲??/p>
+                </div>
+              </div>
+
+              <div className="grid gap-6">
+                {result.data.assumptions.length > 0 ? (
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5">
+                    <p className="text-sm font-medium text-neutral-900">?꾩옱 怨꾩궛 媛??/p>
+                    <div className="mt-3 space-y-2 text-sm text-neutral-600">
+                      {result.data.assumptions.map((item) => (
+                        <p key={item}>{item}</p>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {result.data.limitations.length > 0 ? (
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5">
+                    <p className="text-sm font-medium text-neutral-900">??怨꾩궛??諛섏쁺?섏? ?딅뒗 ??ぉ</p>
+                    <p className="mt-2 text-sm text-neutral-600">
+                      ?꾨옒 ??ぉ???곕씪 ?ㅼ젣 ?좉퀬 ?몄븸? ?щ씪吏????덉뼱??
+                    </p>
+                    <div className="mt-3 space-y-2 text-sm text-neutral-600">
+                      {result.data.limitations.map((item) => (
+                        <p key={item}>{item}</p>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {result.data.warnings.length > 0 ? (
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5">
+                    <p className="text-sm font-medium text-neutral-900">?낅젰쨌?먯젙 寃쎄퀬</p>
+                    <div className="mt-3 space-y-2 text-sm text-neutral-600">
+                      {result.data.warnings.map((item) => (
+                        <p key={item}>{item}</p>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </section>
+
+            {!result.data.isExempt ? (
+              <CalculatorTrustSection
+                show
+                headlineLabel="理쒖쥌 ?몄븸"
+                amountWon={result.data.finalTaxWon}
+                basisLines={[
+                  `${isJointOwnership ? "蹂몄씤 吏遺?湲곗? " : ""}?묐룄李⑥씡 ${won(result.data.transferGainWon)}, 怨쇱꽭?쒖? ${won(result.data.taxBaseWon)}`,
+                  result.data.isFlat
+                    ? `?⑥씪 ?몄쑉 ${result.data.appliedRatePct}%? 吏諛⑹냼?앹꽭 10%瑜?諛섏쁺?덉뼱??`
+                    : `?꾩쭊?몄쑉怨?吏諛⑹냼?앹꽭 10%瑜?諛섏쁺?덉뼱??`,
+                ]}
+                formulaModalBody={null}
+              />
+            ) : null}
+
+            <section className="space-y-8 rounded-xl border border-[#E2E8F0] bg-white p-8">
+              <SectionTitle>怨꾩궛 洹쇨굅</SectionTitle>
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5">
+                  <p className="text-sm text-neutral-600">蹂댁쑀湲곌컙</p>
+                  <p className="mt-2 text-sm font-medium text-neutral-900">{result.data.holdingDisplay}</p>
+                </div>
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5">
+                  <p className="text-sm text-neutral-600">鍮꾧낵???щ?</p>
+                  <p className="mt-2 text-sm font-medium text-neutral-900">
+                    {result.data.isExempt ? "鍮꾧낵??媛?μ꽦 ?덉쓬" : "怨쇱꽭 ???}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5 md:col-span-2">
+                  <p className="text-sm text-neutral-600">?κ린蹂댁쑀?밸퀎怨듭젣 ?댁쑀</p>
+                  <p className="mt-2 text-sm font-medium text-neutral-900">{result.data.ltdDeductionReason}</p>
+                </div>
+                {result.data.highPriceApportionmentNote ? (
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-5 md:col-span-2">
+                    <p className="text-sm text-neutral-600">怨좉?二쇳깮 ?덈텇</p>
+                    <p className="mt-2 text-sm font-medium text-neutral-900">{result.data.highPriceApportionmentNote}</p>
+                  </div>
+                ) : null}
+              </div>
+            </section>
+
+            <section className="rounded-xl border border-[#E2E8F0] bg-white p-8">
+              <dl className="divide-y divide-[#E2E8F0]">
+                <ResultRow label="?묐룄李⑥씡" value={won(result.data.transferGainWon)} bold />
+                {result.data.taxableTransferGainWon !== result.data.transferGainWon ? (
+                  <ResultRow
+                    label="怨쇱꽭????묐룄李⑥씡"
+                    value={won(result.data.taxableTransferGainWon)}
+                    sub="怨좉?二쇳깮 ?덈텇 諛섏쁺"
+                  />
+                ) : null}
+                <ResultRow
+                  label="?κ린蹂댁쑀?밸퀎怨듭젣"
+                  value={
+                    result.data.ltdRatePct > 0
+                      ? `${won(result.data.ltdDeductionWon)} (${result.data.ltdRatePct}%)`
+                      : "?대떦 ?놁쓬"
+                  }
+                />
+                <ResultRow label="?묐룄?뚮뱷湲덉븡" value={won(result.data.transferIncomeWon)} />
+                <ResultRow label="湲곕낯怨듭젣" value={won(result.data.basicDeductionWon)} />
+                <ResultRow label="怨쇱꽭?쒖?" value={won(result.data.taxBaseWon)} bold />
+                <ResultRow
+                  label="?곗텧?몄븸"
+                  value={won(result.data.calculatedTaxWon)}
+                  sub={result.data.isFlat ? `${result.data.appliedRatePct}% ?⑥씪 ?몄쑉` : "?꾩쭊?몄쑉 ?곸슜"}
+                />
+                <ResultRow label="吏諛⑹냼?앹꽭" value={won(result.data.localIncomeTaxWon)} sub="?곗텧?몄븸??10%" />
+                <ResultRow
+                  label={isJointOwnership ? "蹂몄씤 湲곗? ?몄븸 (吏遺?湲곗?)" : "理쒖쥌 ?몄븸"}
+                  value={won(result.data.finalTaxWon)}
+                  bold
+                  highlight
+                />
+              </dl>
+            </section>
+
+            <SimulationComparison scenarios={simulationScenarios} />
+
+            <CalculatorEstimateNotice badge="李멸퀬??媛꾩씠 異붿젙">
+              <p>
+                ?낅젰??湲덉븸怨?議곌굔??湲곗??쇰줈 怨꾩궛??李멸퀬??寃곌낵?덉슂. ?ㅼ젣 ?좉퀬?먯꽌??蹂댁쑀 ?곹깭, ?밸?, ?덉쇅 ?щ????곕씪 ?몄븸???щ씪吏????덉뼱??
+              </p>
+            </CalculatorEstimateNotice>
+          </>
+        ) : !result.err ? (
+          <p className="text-sm text-neutral-600">
+            痍⑤뱷?? ?묐룄?? ?묐룄媛?≪쓣 ?낅젰?섎㈃ 李멸퀬???몄븸??諛붾줈 ?뺤씤?????덉뼱??
+          </p>
+        ) : null}
+      </div>
+
+      <div className="mt-16">
+        <CalculatorConsultCta
+          calculatorLabel="?묐룄??
+          defaultSituation="inheritance"
+          resultSummary={summary}
+          disabled={!result.data}
+          calculatorSlug="transfer_tax"
+          resultBand={ctaBand}
+          estimatedTaxWon={result.data?.finalTaxWon ?? null}
+        />
+      </div>
+    </div>
+  );
+}

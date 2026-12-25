@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 export const CALCULATOR_REFERENCE_DISCLAIMER =
   "이 계산 결과는 참고용이며 실제 세액과 공제는 개인 상황에 따라 달라질 수 있습니다.";
@@ -25,37 +25,26 @@ export function CalculatorTrustSection({
   extraDisclaimer,
 }: CalculatorTrustSectionProps) {
   const [open, setOpen] = useState(false);
-  const titleId = useId();
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+
+  const onKey = useCallback((e: KeyboardEvent) => {
+    if (e.key === "Escape") setOpen(false);
+  }, []);
 
   useEffect(() => {
-    if (!open || !show) return;
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.preventDefault(); setOpen(false); }
-      if (event.key !== "Tab") return;
-      const controls = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]') ?? []).filter(element => element.getClientRects().length > 0);
-      const first = controls[0];
-      const last = controls[controls.length - 1];
-      if (!first) { event.preventDefault(); dialogRef.current?.focus(); return; }
-      if (event.shiftKey && (document.activeElement === first || !dialogRef.current?.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && (document.activeElement === last || !dialogRef.current?.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
-    };
+    if (!open) return;
     document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("keydown", onKey); if (previous?.isConnected) previous.focus(); };
-  }, [open, show]);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onKey]);
 
   if (!show) return null;
 
   return (
     <div className="space-y-6">
-      <div data-calculator-result role="status" aria-live="polite" aria-atomic="true" className="rounded-xl border border-[#D5D9D2] bg-white p-5 sm:p-8">
+      <div className="rounded-xl border border-[#D5D9D2] bg-white p-8">
         <p className="text-sm font-medium text-neutral-600">산출 결과</p>
         <p className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-baseline">
           <span className="text-sm font-medium text-neutral-800">{headlineLabel}</span>
-          <span className="break-all text-3xl font-bold tabular-nums tracking-tight text-neutral-900 sm:text-5xl">
+          <span className="text-5xl font-bold tracking-tight text-neutral-900">
             {amountWon.toLocaleString("ko-KR")}원
           </span>
         </p>
@@ -95,17 +84,14 @@ export function CalculatorTrustSection({
             className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#D5D9D2] bg-white p-6"
             role="dialog"
             aria-modal="true"
-            aria-labelledby={titleId}
-            ref={dialogRef}
-            tabIndex={-1}
+            aria-labelledby="calc-formula-title"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
-              <h3 id={titleId} className="text-lg font-semibold text-neutral-900">
+              <h3 id="calc-formula-title" className="text-lg font-semibold text-neutral-900">
                 {formulaModalTitle}
               </h3>
               <button
-                ref={closeRef}
                 type="button"
                 className="shrink-0 rounded-lg px-2 py-1 text-sm text-neutral-500 hover:bg-[#F8FAFC]"
                 onClick={() => setOpen(false)}

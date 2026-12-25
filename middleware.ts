@@ -52,13 +52,18 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
+  const redirectWithSession = (destination: URL) => {
+    const response = NextResponse.redirect(destination);
+    for (const cookie of supabaseResponse.cookies.getAll()) response.cookies.set(cookie);
+    return response;
+  };
 
   if (pathname === "/admin/login") {
     if (user?.email && adminAllowlist().includes(user.email.toLowerCase())) {
       const u = request.nextUrl.clone();
       u.pathname = "/admin/insights";
       u.search = "";
-      return NextResponse.redirect(u);
+      return redirectWithSession(u);
     }
     return supabaseResponse;
   }
@@ -68,14 +73,14 @@ export async function middleware(request: NextRequest) {
       const u = request.nextUrl.clone();
       u.pathname = "/admin/login";
       u.searchParams.set("reason", "admin_login");
-      return NextResponse.redirect(u);
+      return redirectWithSession(u);
     }
     const email = user.email.toLowerCase();
     if (!adminAllowlist().includes(email)) {
       const u = request.nextUrl.clone();
       u.pathname = "/";
       u.searchParams.set("notice", "admin_forbidden");
-      return NextResponse.redirect(u);
+      return redirectWithSession(u);
     }
     return supabaseResponse;
   }
@@ -94,9 +99,9 @@ export async function middleware(request: NextRequest) {
   if (pathname === "/partner/dashboard" || pathname.startsWith("/partner/dashboard/")) {
     if (!user) {
       const u = request.nextUrl.clone();
-      u.pathname = "/partner/apply";
-      u.searchParams.set("reason", "login");
-      return NextResponse.redirect(u);
+      u.pathname = "/partner/login";
+      u.search = "";
+      return redirectWithSession(u);
     }
 
     const { data: partner, error } = await supabase
@@ -109,14 +114,14 @@ export async function middleware(request: NextRequest) {
       const u = request.nextUrl.clone();
       u.pathname = "/partner/apply";
       u.searchParams.set("reason", "no_profile");
-      return NextResponse.redirect(u);
+      return redirectWithSession(u);
     }
 
     if (partner.status !== "approved") {
       const u = request.nextUrl.clone();
       u.pathname = "/partner/apply";
       u.searchParams.set("reason", partner.status === "rejected" ? "rejected" : "pending");
-      return NextResponse.redirect(u);
+      return redirectWithSession(u);
     }
 
     return supabaseResponse;

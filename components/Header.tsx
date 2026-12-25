@@ -94,7 +94,7 @@ export function Header() {
     >
       <div className="flex h-8 items-center justify-center bg-primary px-3 text-center">
         <a
-          href="https://home-atoz.kr/?utm_source=findtax&utm_medium=referral&utm_campaign=service_crosslink&utm_content=top_banner"
+          href="https://home-atoz.kr/moving-cost?utm_source=findtax&utm_medium=referral&utm_campaign=housing_tools_20261101&utm_content=top_banner"
           target="_blank"
           rel="noopener noreferrer"
           onClick={() =>
@@ -106,8 +106,8 @@ export function Header() {
           }
           className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
         >
-          <span className="sm:hidden">집 계약·이사 준비 → home-atoz.kr</span>
-          <span className="hidden sm:inline">집 계약부터 대출·법무·이사까지 → home-atoz.kr</span>
+          <span className="sm:hidden">이사 예정이라면? 비용 먼저 계산 →</span>
+          <span className="hidden sm:inline">집을 옮길 예정이라면? 예상 이사비용 먼저 확인 → Home AtoZ</span>
           <ArrowUpRight size={13} aria-hidden />
         </a>
       </div>

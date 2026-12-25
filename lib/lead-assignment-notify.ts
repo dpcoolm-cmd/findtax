@@ -25,7 +25,7 @@ export async function notifyAssignedPartnersForLead(leadId: string): Promise<voi
 
   const { data: rows, error: aErr } = await admin
     .from("lead_partner_assignments")
-    .select("partner_id, match_status")
+    .select("partner_id, match_status, expires_at")
     .eq("lead_id", leadId);
 
   if (aErr || !rows?.length) {
@@ -34,7 +34,7 @@ export async function notifyAssignedPartnersForLead(leadId: string): Promise<voi
   }
 
   for (const row of rows) {
-    if (row.match_status === "expired") continue;
+    if (row.match_status === "expired" || row.match_status === "rejected" || (row.expires_at && Date.parse(row.expires_at) <= Date.now())) continue;
     const { data: partner, error: pErr } = await admin
       .from("partners")
       .select("user_id")
@@ -54,6 +54,7 @@ export async function notifyAssignedPartnersForLead(leadId: string): Promise<voi
       sigungu: lead.sigungu,
       situation: lead.situation,
       leadQuality: lead.lead_quality ?? null,
+      expiresAt: row.expires_at,
     });
     if (!r.sent) {
       console.warn("[lead-assignment-notify] email skip", userData.user.email, r.reason);

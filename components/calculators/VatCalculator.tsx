@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { CalculatorConsultCta } from "@/components/CalculatorConsultCta";
 import { CalculatorEstimateNotice } from "@/components/CalculatorEstimateNotice";
 import { AdvisorCostBenefitCalculator } from "@/components/calculators/AdvisorCostBenefitCalculator";
@@ -22,8 +22,6 @@ function won(n: number) {
 type VatInputMode = "supply" | "gross";
 
 export function VatCalculator() {
-  const [filingOpen,setFilingOpen] = useState(false);
-  useEffect(() => { const reveal = () => { if (window.location.hash === "#filing-check") { setFilingOpen(true); requestAnimationFrame(()=>document.getElementById("filing-check")?.scrollIntoView()); } }; reveal(); window.addEventListener("hashchange",reveal); return ()=>window.removeEventListener("hashchange",reveal); },[]);
   const [mode, setMode] = useState<VatInputMode>("supply");
   const [amount, setAmount] = useState("");
 
@@ -66,12 +64,20 @@ export function VatCalculator() {
 
   return (
     <div className="space-y-6">
+      <VatFilingDecisionCalculator />
+      <AdvisorCostBenefitCalculator
+        contextLabel="부가세"
+        defaultSituation="income_tax"
+        defaultTaxRatePercent={10}
+        defaultAdvisorFeeManwon="30"
+        defaultMissedDeductionManwon="100"
+      />
       <section className="rounded-xl bg-white p-4 shadow-md sm:p-6">
         <div className="mb-5 border-b border-neutral-100 pb-4">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#B7791F]">VAT amount</p>
           <h2 className="mt-2 text-2xl font-bold text-neutral-950">부가세 금액 간이 계산</h2>
           <p className="mt-2 text-sm leading-6 text-neutral-600">
-            거래 금액을 입력하면 즉시 공급가액·부가세·합계금액을 빠르게 역산합니다.
+            신고 판단 후 실제 거래 금액의 공급가액·부가세·합계금액을 빠르게 역산합니다.
           </p>
         </div>
       <label className="block text-sm font-medium text-neutral-800">
@@ -111,21 +117,13 @@ export function VatCalculator() {
         </span>
         <input
           inputMode="numeric"
-          name="transactionAmount"
-          autoComplete="off"
           className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-2.5"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          placeholder="예: 1,000,000"
+          placeholder="10% 세율 적용"
         />
       </label>
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        <span>입력 예시:</span>
-        <button type="button" className="min-h-11 rounded-lg border border-line px-3 hover:bg-bg-muted" onClick={() => { setMode("supply"); setAmount("1000000"); }}>공급가액 100만원</button>
-        <button type="button" className="min-h-11 rounded-lg border border-line px-3 hover:bg-bg-muted" onClick={() => { setMode("gross"); setAmount("1100000"); }}>세포함 총액 110만원</button>
-      </div>
-      {result.data && <p className="mt-2 text-sm font-semibold">입력한 금액: {won(mode === "supply" ? result.data.supplyAmount : result.data.grossTotal)} · {((mode === "supply" ? result.data.supplyAmount : result.data.grossTotal) / 10000).toLocaleString("ko-KR")}만원</p>}
-      {result.err ? <p role="alert" className="mt-2 text-sm text-red-600">{result.err}</p> : null}
+      {result.err ? <p className="mt-2 text-sm text-red-600">{result.err}</p> : null}
       <p className="mt-2 text-xs text-neutral-500">
         일반 과세 10% 간이 계산. 영세·면세·매입세액공제·간이과세·불공제 미반영.
       </p>
@@ -133,7 +131,7 @@ export function VatCalculator() {
         <>
           <CalculatorTrustSection
             show
-            headlineLabel="거래 금액의 부가세 (신고 납부세액 아님):"
+            headlineLabel="예상 세금:"
             amountWon={result.data.vat}
             basisLines={[
               mode === "supply" ? "공급가액 기준 10% 부가세" : "총액 기준 10/110 역산 부가세",
@@ -171,19 +169,6 @@ export function VatCalculator() {
         resultBand={ctaBand}
       />
       </section>
-      <details id="filing-check" open={filingOpen} onToggle={event=>setFilingOpen(event.currentTarget.open)} className="scroll-mt-24 rounded-xl border border-line bg-white p-5">
-        <summary className="min-h-11 cursor-pointer font-bold">선택: 신고 복잡도와 세무사 비용 비교</summary>
-        <div className="mt-5 space-y-6">
-      <VatFilingDecisionCalculator />
-      <AdvisorCostBenefitCalculator
-        contextLabel="부가세"
-        defaultSituation="income_tax"
-        defaultTaxRatePercent={10}
-        defaultAdvisorFeeManwon="30"
-        defaultMissedDeductionManwon="100"
-      />
-        </div>
-      </details>
     </div>
   );
 }

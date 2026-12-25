@@ -4,7 +4,7 @@ import { createServerClient } from "@/lib/supabase";
 
 export async function GET() {
   const supabase = createServerClient();
-  const fallback = { used: 0, cap: FOUNDING_PARTNER_MEMBER_CAP };
+  const fallback = { used: null, cap: FOUNDING_PARTNER_MEMBER_CAP };
   if (!supabase) {
     return NextResponse.json(fallback);
   }

@@ -1103,6 +1103,12 @@ export interface Database {
           is_founder: boolean;
         }[];
       };
+      rpc_partner_lead_quote: { Args: { p_lead_id: string }; Returns: Json };
+      rpc_partner_unlock_lead_quoted: { Args: { p_lead_id: string; p_expected_points: number }; Returns: Json };
+      rpc_submit_consented_lead: {
+        Args: { p_payload: Json; p_consent: Json };
+        Returns: Database["public"]["Tables"]["leads"]["Row"][];
+      };
       rpc_submit_lead: {
         Args: {
           p_name: string;

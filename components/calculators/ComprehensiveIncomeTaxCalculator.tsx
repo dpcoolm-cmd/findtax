@@ -8,8 +8,7 @@ import { CalculatorTrustSection } from "@/components/calculators/CalculatorTrust
 import { IncomeFilingDecisionCalculator } from "@/components/calculators/IncomeFilingDecisionCalculator";
 import { ResultInsightCard } from "@/components/calculators/ResultInsightCard";
 import { comprehensiveIncomeInsight } from "@/lib/calculator-insights";
-import { parseNonNegativeWonString } from "@/lib/calculator-input";
-import { IncomeTaxBaseHelper } from "@/components/calculators/IncomeTaxBaseHelper";
+import { parsePositiveWonString } from "@/lib/calculator-input";
 import { bandComprehensiveIncome } from "@/lib/calculator-cta-bands";
 import {
   calculateComprehensiveIncomeTax,
@@ -26,8 +25,7 @@ export function ComprehensiveIncomeTaxCalculator() {
   const [raw, setRaw] = useState("");
 
   const result = useMemo(() => {
-    if (!raw.trim()) return { error: null, data: null };
-    const parsed = parseNonNegativeWonString(raw);
+    const parsed = parsePositiveWonString(raw);
     if (!parsed.ok) {
       return { error: raw.trim() === "" ? null : parsed.error, data: null as null };
     }
@@ -61,15 +59,22 @@ export function ComprehensiveIncomeTaxCalculator() {
 
   return (
     <div className="space-y-6">
+      <IncomeFilingDecisionCalculator />
+      <AdvisorCostBenefitCalculator
+        contextLabel="종합소득세"
+        defaultSituation="income_tax"
+        defaultTaxRatePercent={15}
+        defaultAdvisorFeeManwon="50"
+        defaultMissedDeductionManwon="300"
+      />
       <section className="rounded-xl bg-white p-4 shadow-md sm:p-6">
         <div className="mb-5 border-b border-neutral-100 pb-4">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#B7791F]">Income tax amount</p>
           <h2 className="mt-2 text-2xl font-bold text-neutral-950">종합소득세 산출세액 간이 계산</h2>
           <p className="mt-2 text-sm leading-6 text-neutral-600">
-            과세표준을 입력하면 즉시 산출세액과 유효세율을 참고용으로 확인합니다.
+            신고 판단 후 과세표준 기준 산출세액과 유효세율을 참고용으로 확인합니다.
           </p>
         </div>
-      <IncomeTaxBaseHelper onApply={setRaw} />
       <label className="block text-sm font-medium text-neutral-800">
         <span className="inline-flex items-center gap-1.5">
           종합소득 과세표준 (원)
@@ -78,7 +83,7 @@ export function ComprehensiveIncomeTaxCalculator() {
               ?
             </span>
             <span className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-20 w-64 -translate-x-1/2 rounded-lg bg-[#0f1e3d] px-2.5 py-2 text-[11px] font-normal leading-relaxed text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
-              종합소득금액에서 적용 가능한 소득공제를 뺀 금액이에요. 의료비·교육비 등 세액공제와 원천징수액은 여기서 빼지 않아요.
+              총소득이 아닌, 인적공제·연금·의료비·신용카드 등 모든 소득공제를 뺀 금액이에요. 홈택스 종합소득세 신고서에서 확인할 수 있어요.
             </span>
           </span>
         </span>
@@ -90,7 +95,7 @@ export function ComprehensiveIncomeTaxCalculator() {
           placeholder="소득공제 모두 뺀 금액 입력 (예: 32000000)"
         />
       </label>
-      {result.error ? <p role="alert" className="mt-2 text-sm text-red-600">{result.error}</p> : null}
+      {result.error ? <p className="mt-2 text-sm text-red-600">{result.error}</p> : null}
       <p className="mt-2 text-xs text-neutral-500">
         소득세법 시행령 [별표 4] 산출세율·누진공제 기준 간이 산출({COMPREHENSIVE_INCOME_TAX_REFERENCE_YEAR}년). 세액공제·분리과세·조세특례 미반영.
       </p>
@@ -106,12 +111,11 @@ export function ComprehensiveIncomeTaxCalculator() {
         <>
           <CalculatorTrustSection
             show
-            headlineLabel="국세 산출세액 (납부·환급액 아님):"
+            headlineLabel="예상 세금:"
             amountWon={result.data.tax}
             basisLines={[
               `과세표준 ${won(result.data.taxable)} 구간에 2026년 산출세율·누진공제 적용`,
               `유효세율(참고) 약 ${result.data.eff.toFixed(2)}%`,
-              "지방소득세·세액공제·원천징수 등 정산 전 금액입니다.",
             ]}
             formulaModalBody={formulaBody}
           />
@@ -147,19 +151,6 @@ export function ComprehensiveIncomeTaxCalculator() {
         estimatedTaxWon={result.data?.tax ?? null}
       />
       </section>
-      <details className="rounded-xl border border-line bg-white p-5">
-        <summary className="min-h-11 cursor-pointer font-bold">선택: 신고 복잡도와 세무사 비용 비교</summary>
-        <div className="mt-5 space-y-6">
-      <IncomeFilingDecisionCalculator />
-      <AdvisorCostBenefitCalculator
-        contextLabel="종합소득세"
-        defaultSituation="income_tax"
-        defaultTaxRatePercent={15}
-        defaultAdvisorFeeManwon="50"
-        defaultMissedDeductionManwon="300"
-      />
-        </div>
-      </details>
     </div>
   );
 }

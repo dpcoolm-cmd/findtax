@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { LEAD_CONSENT_VERSION, LEAD_COLLECTION_NOTICE, LEAD_SHARING_NOTICE } from "@/config/lead-consent";
 import { useRouter } from "next/navigation";
 import {
   BOOKKEEPING_ACCOUNTANT_OPTIONS,
@@ -50,6 +52,8 @@ export function LeadForm({
   const [hasAccountant, setHasAccountant] = useState("");
   const [employeeBand, setEmployeeBand] = useState("");
   const [email, setEmail] = useState("");
+  const [consentCollection, setConsentCollection] = useState(false);
+  const [consentSharing, setConsentSharing] = useState(false);
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -89,7 +93,7 @@ export function LeadForm({
       Boolean(sigungu) &&
       Boolean(situation) &&
       bookkeepingReady &&
-      !pending
+      consentCollection && consentSharing && !pending
     : name.trim().length > 1 &&
       isValidPhone &&
       emailOk &&
@@ -98,9 +102,10 @@ export function LeadForm({
       Boolean(situation) &&
       Boolean(timeline) &&
       messageLength >= 10 &&
-      !pending;
+      consentCollection && consentSharing && !pending;
 
   const validateForm = () => {
+    if (!consentCollection || !consentSharing) return "개인정보 수집·이용 및 세무사 제공 동의를 확인해 주세요.";
     if (name.trim().length < 2) return "이름을 2자 이상 입력해 주세요.";
     if (!isValidPhone) return "연락처 형식이 올바르지 않습니다.";
     if (!emailOk) return "이메일 형식을 확인해 주세요.";
@@ -131,6 +136,7 @@ export function LeadForm({
       const payload: Record<string, unknown> = {
         name,
         phone,
+        consentCollection, consentSharing, consentVersion: LEAD_CONSENT_VERSION,
         sido,
         sigungu,
         situation,
@@ -183,6 +189,7 @@ export function LeadForm({
         situation,
       });
       if (!embedded) close();
+      setConsentCollection(false); setConsentSharing(false);
       setName("");
       setPhone("");
       setEmail("");
@@ -463,6 +470,12 @@ export function LeadForm({
         </>
       )}
 
+      <fieldset className="space-y-3 rounded-xl border p-4 text-sm">
+        <legend className="font-semibold">상담 연결을 위한 개인정보 동의</legend>
+        <label className="flex items-start gap-2"><input type="checkbox" required disabled={pending} checked={consentCollection} onChange={e => setConsentCollection(e.target.checked)} className="mt-1" /><span>[필수] 개인정보 수집·이용에 동의합니다.<span className="mt-1 block text-xs text-neutral-600">{LEAD_COLLECTION_NOTICE}</span></span></label>
+        <label className="flex items-start gap-2"><input type="checkbox" required disabled={pending} checked={consentSharing} onChange={e => setConsentSharing(e.target.checked)} className="mt-1" /><span>[필수] 상담을 담당할 세무사·사무소에 정보 제공을 동의합니다.<span className="mt-1 block text-xs text-neutral-600">{LEAD_SHARING_NOTICE}</span></span></label>
+        <p className="text-xs">동의를 거부할 수 있으며, 거부 시 상담 연결 신청은 진행되지 않습니다. 계산기·가이드는 계속 이용할 수 있습니다. <Link href="/privacy" className="underline">처리방침</Link> · <Link href="/support" className="underline">철회·삭제 요청</Link></p>
+      </fieldset>
       <p className="text-xs font-medium text-neutral-600">
         남겨주시면 담당자가 확인 후 순차적으로 연락드립니다.
       </p>

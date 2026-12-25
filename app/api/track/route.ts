@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
 import { insertTrackingEvent } from "@/lib/tracking";
-import { isBotUserAgent, isLocalRequest } from "@/lib/traffic-quality";
 
 const ALLOWED = new Set([
   "page_view",
-  "page_engaged",
   "phone_click",
   "lead_submit",
   "calculator_cta_click",
   "calculator_result_view",
-  "calculator_result_visible",
   "calculator_view",
   "calculator_start",
   "calculator_complete",
@@ -34,9 +31,6 @@ const ALLOWED = new Set([
 ]);
 
 export async function POST(req: Request) {
-  if (isLocalRequest(req) || isBotUserAgent(req.headers.get("user-agent"))) {
-    return NextResponse.json({ ok: true, tracked: false, reason: "test_or_bot" });
-  }
   let body: unknown;
   try {
     body = await req.json();

@@ -15,10 +15,10 @@ const PLANS: {
   {
     key: "starter",
     name: "Starter",
-    price: "무료 (Founding Partner 한정)",
+    price: "출시 조건 검토 중",
     bullets: [
-      "리드 20개 무료",
-      "이후 건당 결제",
+      "정식 출시 조건은 별도 안내",
+      "현재 베타 혜택과 별도",
       "우선 배정 혜택",
     ],
   },

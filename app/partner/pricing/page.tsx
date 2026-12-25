@@ -40,7 +40,7 @@ export default function PartnerPricingPage() {
             <li>· 지역 페이지 &lsquo;FindTax 인증 파트너&rsquo; 섹션 노출</li>
           </ul>
           <Link
-            href="/register"
+            href="/partner/apply"
             className="mt-5 inline-flex items-center justify-center rounded-xl bg-brand px-5 py-3 text-sm font-bold text-ink hover:bg-brand-light"
           >
             파운더로 입점 신청하기
@@ -54,12 +54,12 @@ export default function PartnerPricingPage() {
           <h2 className="mt-2 text-xl font-bold text-ink">쓴 만큼만, 리드 단위 포인트</h2>
           <ul className="mt-4 space-y-2 text-sm text-neutral-700">
             <li>· 일반 상담 리드 열람: 10,000P</li>
-            <li>· 자산(상속·증여·부동산) 리드 열람: 30,000P</li>
+            <li>· 유형별 단가는 열람 전 최종 확인 화면에서 확인</li>
             <li>· 기장 리드 열람: 40,000P</li>
             <li>· 배정만 받고 열람하지 않으면 과금 없음</li>
           </ul>
           <p className="mt-4 text-xs text-neutral-500">
-            단가는 운영 상황에 따라 조정될 수 있으며, 변경 시 사전 안내합니다.
+            표시 단가는 기본 안내입니다. 열람 전 최종 차감액을 확인할 수 있습니다. 연락처 열람 비용이며 수임·계약 성사를 보장하지 않습니다.
           </p>
         </div>
       </section>

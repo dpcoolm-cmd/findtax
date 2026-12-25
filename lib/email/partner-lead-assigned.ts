@@ -23,6 +23,7 @@ export async function sendPartnerLeadAssignedEmail(input: {
   sigungu: string;
   situation: string;
   leadQuality: string | null;
+  expiresAt?: string | null;
 }): Promise<{ sent: boolean; reason?: string }> {
   const from = fromAddress();
   if (!input.to.includes("@")) {
@@ -33,7 +34,10 @@ export async function sendPartnerLeadAssignedEmail(input: {
 
   const base = getBaseUrl().replace(/\/$/, "");
   const dashUrl = `${base}/partner/dashboard`;
-  const subject = "[findtax] 새 상담 배정 — 2시간 내 응답 필요";
+  const deadline = input.expiresAt && Number.isFinite(Date.parse(input.expiresAt))
+    ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(input.expiresAt)) + " (한국시간)까지 확인해 주세요."
+    : "대시보드에 표시된 배정 만료 시각 전에 확인해 주세요.";
+  const subject = "[findtax] 새 상담 배정 — 만료 전 확인해 주세요";
   const text = [
     "새 상담 리드가 배정되었습니다.",
     "",
@@ -42,7 +46,7 @@ export async function sendPartnerLeadAssignedEmail(input: {
     `상황: ${input.situation}`,
     input.leadQuality ? `리드 등급: ${input.leadQuality}` : null,
     "",
-    "2시간 내 대시보드에서 확인해 주세요.",
+    deadline,
     dashUrl,
   ]
     .filter(Boolean)
@@ -56,7 +60,7 @@ export async function sendPartnerLeadAssignedEmail(input: {
 ${input.leadQuality ? `<li>리드 등급: ${escapeHtml(input.leadQuality)}</li>` : ""}
 </ul>
 <p><a href="${dashUrl}">지금 확인하기 →</a></p>
-<p style="font-size:12px;color:#666">2시간 내 응답이 없으면 배정이 만료될 수 있습니다.</p>
+<p style="font-size:12px;color:#666">${escapeHtml(deadline)}</p>
 `;
 
   try {

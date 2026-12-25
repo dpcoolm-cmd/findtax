@@ -14,15 +14,15 @@ const COPY: Record<
 > = {
   acquisition_tax_result: {
     eyebrow: "세금 계산 다음 단계",
-    title: "집 구매 준비도 이어서 확인하세요",
-    description: "계약 전 점검부터 대출·법무·이사 준비까지 Home-AtoZ에서 연결해서 볼 수 있어요.",
-    label: "집 구매 준비 확인하기",
+    title: "취득세 외 등기비용도 함께 확인하세요",
+    description: "국민주택채권·인지세·법무사 보수 등 매매 등기비용의 예상 합계와 항목을 확인할 수 있어요.",
+    label: "등기비용 계산하기",
   },
   transfer_tax_result: {
     eyebrow: "매도 이후도 함께 준비",
-    title: "매도 후 주거 계획을 이어서 확인하세요",
-    description: "새 집 계약, 대출, 법무와 이사 준비를 Home-AtoZ에서 한 번에 점검할 수 있어요.",
-    label: "주거 계획 이어서 보기",
+    title: "매도 후 이사 예정이라면 비용부터 확인하세요",
+    description: "이사 방식·거리·날짜를 입력해 예상 비용 범위를 확인하고 업체 견적과 비교할 항목을 살펴보세요.",
+    label: "이사비용 계산하기",
   },
   inheritance_gift_result: {
     eyebrow: "상속·증여 자산에 집이 포함되어 있다면",
@@ -34,7 +34,8 @@ const COPY: Record<
 
 export function HomeAtozCta({ placement }: { placement: HomeAtozPlacement }) {
   const copy = COPY[placement];
-  const href = `https://home-atoz.kr/?utm_source=findtax&utm_medium=referral&utm_campaign=service_crosslink&utm_content=${placement}`;
+  const destination = placement === "acquisition_tax_result" ? "/registration-cost" : placement === "transfer_tax_result" ? "/moving-cost" : "/";
+  const href = `https://home-atoz.kr${destination}?utm_source=findtax&utm_medium=referral&utm_campaign=housing_tools_20261101&utm_content=${placement}`;
 
   return (
     <section className="border-y border-line py-5">

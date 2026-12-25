@@ -47,8 +47,8 @@ export default async function PartnerApplyPage({
       </div>
       <p className="mt-6 text-center text-sm text-neutral-500">
         이미 계정이 있나요?{" "}
-        <Link href="/partner/dashboard" className="font-medium text-brand hover:underline">
-          파트너 대시보드
+        <Link href="/partner/login" className="font-medium text-brand hover:underline">
+          로그인하고 신청 상태 확인
         </Link>
       </p>
     </div>
