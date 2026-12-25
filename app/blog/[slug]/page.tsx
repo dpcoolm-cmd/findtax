@@ -7,7 +7,7 @@ import { getAffiliateOfferForArticle } from "@/config/affiliate-offers";
 import { hasNoApprovedPartners } from "@/lib/partner-availability";
 import { JsonLd } from "@/components/JsonLd";
 import { resolveBlogCategory } from "@/lib/blog/categories";
-import { getAllBlogSlugs, getBlogArticle, hasSourceReferences } from "@/lib/blog/posts";
+import { BLOG_ARTICLES, getAllBlogSlugs, getBlogArticle, hasSourceReferences } from "@/lib/blog/posts";
 import { getBlogCta } from "@/lib/blog/cta";
 import { getBaseUrl, siteName } from "@/lib/seo/site";
 import { absoluteUrl } from "@/lib/seo/urls";
@@ -67,6 +67,14 @@ export default async function BlogPostPage({ params }: Props) {
   const cta = getBlogCta(article);
   const affiliateOffer = getAffiliateOfferForArticle(article, { noApprovedPartners: await hasNoApprovedPartners() });
   const category = resolveBlogCategory(article);
+  // 같은 카테고리의 색인 대상 글로 내부링크를 이어 크롤·색인 신호를 모은다.
+  const relatedArticles = BLOG_ARTICLES.filter(
+    (candidate) =>
+      candidate.slug !== article.slug &&
+      resolveBlogCategory(candidate).id === category.id,
+  )
+    .sort((a, b) => b.dateModified.localeCompare(a.dateModified))
+    .slice(0, 4);
 
   const articleJsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -241,6 +249,24 @@ export default async function BlogPostPage({ params }: Props) {
             {" · "}<Link href="/support" className="font-semibold text-neutral-800 underline underline-offset-4">오류 제보</Link>
           </p>
         </aside>
+
+        {relatedArticles.length ? (
+          <nav aria-label="관련 가이드" className="mt-10 border-t border-line pt-6">
+            <h2 className="text-base font-bold text-ink">관련 가이드</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              {relatedArticles.map((related) => (
+                <li key={related.slug}>
+                  <Link
+                    href={`/blog/${related.slug}`}
+                    className="font-medium text-neutral-800 underline underline-offset-4 hover:text-brand-dark"
+                  >
+                    {related.h1}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
 
         <BlogPostCta
           slug={article.slug}

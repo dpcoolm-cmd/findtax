@@ -10,54 +10,75 @@ import { TAX_SITUATIONS } from "@/lib/situations";
 
 export const revalidate = 86400;
 
+/**
+ * 정적 페이지의 실제 콘텐츠 갱신일. 해당 페이지 내용을 고칠 때 함께 갱신한다.
+ * (lastmod를 배포일·오늘 날짜로 일괄 찍으면 구글이 신호를 무시한다.
+ *  changefreq/priority도 구글이 사용하지 않아 넣지 않는다.)
+ */
+const STATIC_LAST_MODIFIED: Record<string, string> = {
+  "/": "2026-09-23",
+  "/consult": "2026-07-25",
+  "/situation": "2026-07-19",
+  "/calculator": "2026-09-06",
+  "/calculator/travel-customs": "2026-10-26",
+  "/calculator/jangbu": "2026-07-19",
+  "/calculator/retirement-income": "2026-09-06",
+  "/calculator/savings-interest": "2026-09-24",
+  "/region": "2026-07-19",
+  "/about": "2026-09-11",
+  "/editorial-policy": "2026-09-23",
+  "/support": "2026-04-25",
+  "/terms": "2026-09-11",
+  "/privacy": "2026-09-11",
+};
+const SITUATION_LAST_MODIFIED = "2026-07-16";
+const CALCULATOR_LAST_MODIFIED = "2026-10-26";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getBaseUrl().replace(/\/$/, "");
-  const baseEntry = {
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  };
+
+  const latestArticleModified = BLOG_ARTICLES.reduce(
+    (latest, article) =>
+      article.dateModified > latest ? article.dateModified : latest,
+    "1970-01-01",
+  );
 
   const urls: MetadataRoute.Sitemap = [
-    { url: `${base}/`, ...baseEntry, priority: 1 },
-    { url: `${base}/consult`, ...baseEntry, priority: 0.9 },
-    { url: `${base}/blog`, ...baseEntry, priority: 0.82 },
-    { url: `${base}/situation`, ...baseEntry, priority: 0.8 },
-    { url: `${base}/calculator`, ...baseEntry, priority: 0.86 },
-    { url: `${base}/calculator/travel-customs`, ...baseEntry, lastModified: new Date("2026-10-26"), priority: 0.78 },
-    { url: `${base}/calculator/jangbu`, ...baseEntry, priority: 0.72 },
-    { url: `${base}/calculator/retirement-income`, ...baseEntry, lastModified: new Date("2026-09-06"), priority: 0.72 },
-    { url: `${base}/calculator/savings-interest`, ...baseEntry, lastModified: new Date("2026-09-24"), priority: 0.78 },
-    { url: `${base}/region`, ...baseEntry, priority: 0.5 },
-    { url: `${base}/about`, ...baseEntry, priority: 0.5 },
-    { url: `${base}/editorial-policy`, ...baseEntry, priority: 0.4 },
-    { url: `${base}/terms`, ...baseEntry, priority: 0.3 },
-    { url: `${base}/privacy`, ...baseEntry, priority: 0.3 },
+    ...Object.entries(STATIC_LAST_MODIFIED).map(([path, lastModified]) => ({
+      url: path === "/" ? `${base}/` : `${base}${path}`,
+      lastModified: new Date(lastModified),
+    })),
+    // 블로그 목록은 최신 글 수정일을 따른다.
+    { url: `${base}/blog`, lastModified: new Date(latestArticleModified) },
   ];
 
+  // 출처가 있는 색인 대상 글만 등재된다 (noindex 글은 BLOG_ARTICLES에서 제외됨).
   for (const article of BLOG_ARTICLES) {
     urls.push({
       url: `${base}/blog/${article.slug}`,
-      ...baseEntry,
       lastModified: new Date(article.dateModified),
-      priority: 0.76,
     });
   }
 
   for (const situation of TAX_SITUATIONS) {
     urls.push({
       url: `${base}${situationPath(situation.id)}`,
-      ...baseEntry,
-      priority: 0.78,
+      lastModified: new Date(SITUATION_LAST_MODIFIED),
     });
   }
 
   for (const slug of CALCULATOR_SLUGS) {
     urls.push({
       url: `${base}${calculatorPath(slug)}`,
-      ...baseEntry,
-      priority: 0.72,
+      lastModified: new Date(CALCULATOR_LAST_MODIFIED),
     });
   }
 
-  return urls;
+  // 같은 URL이 두 번 등재되지 않도록 방어적으로 중복을 제거한다.
+  const seen = new Set<string>();
+  return urls.filter((entry) => {
+    if (seen.has(entry.url)) return false;
+    seen.add(entry.url);
+    return true;
+  });
 }

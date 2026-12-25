@@ -12,9 +12,12 @@ export const metadata: Metadata = {
 };
 
 export default async function RegionIndexPage() {
-  const quickRegions = (await listActiveRegionPairs())
+  const activePairs = await listActiveRegionPairs();
+  const quickRegions = [...activePairs]
     .sort((a, b) => `${a.sido}-${a.sigungu}`.localeCompare(`${b.sido}-${b.sigungu}`, "ko"))
     .slice(0, 6);
+  // 등록 세무사가 없는 시·도는 상세 페이지가 404라 링크를 걸지 않는다.
+  const activeSidos = new Set(activePairs.map((pair) => pair.sido));
 
   return (
     <div className="app-shell-frame pb-24 pt-10 md:pb-28">
@@ -40,22 +43,37 @@ export default async function RegionIndexPage() {
           <p className="hidden text-sm text-ink-muted sm:block">전국 17개 시·도</p>
         </div>
         <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
-          {REGIONS.map((region) => (
-            <li key={region.name}>
-              <Link
-                href={regionSidoPath(region.name)}
-                className="group flex min-h-20 items-center justify-between rounded-lg border border-line bg-white px-4 py-3 transition-colors hover:border-line-strong hover:bg-surface-muted"
-              >
+          {REGIONS.map((region) => {
+            const isActive = activeSidos.has(region.name);
+            const cardClassName =
+              "group flex min-h-20 items-center justify-between rounded-lg border border-line bg-white px-4 py-3 transition-colors hover:border-line-strong hover:bg-surface-muted";
+            const cardBody = (
+              <>
                 <span>
                   <span className="block text-sm font-bold text-ink">{region.name}</span>
                   <span className="mt-1 block text-xs text-ink-muted">
-                    {region.sigungu.length}개 구·군
+                    {isActive ? `${region.sigungu.length}개 구·군` : "등록 준비 중"}
                   </span>
                 </span>
-                <ArrowRight size={17} className="text-ink-soft transition-transform group-hover:translate-x-1" />
-              </Link>
-            </li>
-          ))}
+                {isActive ? (
+                  <ArrowRight size={17} className="text-ink-soft transition-transform group-hover:translate-x-1" />
+                ) : null}
+              </>
+            );
+            return (
+              <li key={region.name}>
+                {isActive ? (
+                  <Link href={regionSidoPath(region.name)} className={cardClassName}>
+                    {cardBody}
+                  </Link>
+                ) : (
+                  <div className={cardClassName} aria-disabled="true">
+                    {cardBody}
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </section>
 
