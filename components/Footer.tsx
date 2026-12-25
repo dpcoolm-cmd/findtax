@@ -10,6 +10,14 @@ const FOOTER_LINKS = [
   { href: "/editorial-policy", label: "편집·수정 원칙" },
 ] as const;
 
+const SISTER_LINKS = [
+  { href: "https://findarch.kr", label: "findarch.kr · 건축·토지 가이드" },
+  { href: "https://worthit.kr", label: "worthit.kr · 일·소득 계획" },
+  { href: "https://home-atoz.kr", label: "home-atoz.kr · 주거·생활비 계산기" },
+  { href: "https://golf.worthit.kr", label: "golf.worthit.kr · 골프 가이드" },
+  { href: "https://blog.naver.com/keepcalm2022", label: "Worth.IT 블로그" },
+] as const;
+
 export function Footer() {
   return (
     <footer className="mt-auto bg-primary text-white">
@@ -35,6 +43,28 @@ export function Footer() {
             ))}
           </nav>
         </div>
+
+        <nav
+          aria-label="자매 사이트"
+          className="mt-12 border-t border-white/15 pt-6"
+        >
+          <p className="text-xs font-bold uppercase tracking-wide text-white/50">
+            함께 운영하는 사이트
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/75">
+            {SISTER_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-brand"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </nav>
 
         <div className="mt-12 flex flex-col gap-5 border-t border-white/15 pt-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap gap-4">

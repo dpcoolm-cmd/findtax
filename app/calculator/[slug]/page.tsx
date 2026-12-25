@@ -43,6 +43,22 @@ const titles: Record<CalculatorSlug, string> = {
   상속증여: "상속·증여 사전 시뮬레이터",
 };
 
+/** 결과 확인 뒤 이어서 볼 만한 관련 계산기 (같은 slug 중복 노출 방지) */
+const relatedSlugs: Record<CalculatorSlug, CalculatorSlug[]> = {
+  "1인사업자": ["부가세", "종합소득세", "4대보험"],
+  부업: ["종합소득세", "부가세", "연말정산"],
+  종합소득세: ["부업", "부가세", "연말정산"],
+  양도세: ["취득세", "상속증여", "증여세"],
+  부가세: ["1인사업자", "종합소득세", "부업"],
+  증여세: ["상속증여", "양도세", "취득세"],
+  취득세: ["양도세", "증여세", "상속증여"],
+  퇴직금: ["연말정산", "4대보험", "주휴수당"],
+  "4대보험": ["주휴수당", "퇴직금", "종합소득세"],
+  주휴수당: ["4대보험", "퇴직금", "연말정산"],
+  연말정산: ["종합소득세", "퇴직금", "부업"],
+  상속증여: ["증여세", "양도세", "취득세"],
+};
+
 export async function generateMetadata({
   params,
 }: {
@@ -212,17 +228,30 @@ export default async function CalculatorPage({
             <CalculatorBySlug slug={slug} />
           </div>
 
-          <section className="rounded-lg border border-line bg-surface-muted p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
-            <div>
-              <SectionLabel>calculator_directory</SectionLabel>
-              <h2 className="mt-3 text-2xl font-black text-ink">다른 계산기도 한 곳에서 볼 수 있어요.</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-muted">
-                필요한 계산기가 바뀌어도 전체 계산기 목록에서 바로 선택할 수 있습니다.
-              </p>
+          <section className="rounded-lg border border-line bg-surface-muted p-6">
+            <SectionLabel>related_calculators</SectionLabel>
+            <h2 className="mt-3 text-2xl font-black text-ink">관련 계산기도 이어서 확인하세요.</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-muted">
+              한 가지 세금만 보고 결정하면 다른 신고·공제에서 차이가 생길 수 있습니다.
+              아래 계산기로 조건을 바꿔 비교하고, 판단이 어려우면 세무사 상담으로 이어가세요.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              {relatedSlugs[slug].map((related) => (
+                <Link
+                  key={related}
+                  href={calculatorPath(related)}
+                  className="btn-secondary text-sm font-bold"
+                >
+                  {titles[related]}
+                </Link>
+              ))}
+              <Link href="/calculator" className="btn-secondary text-sm font-bold">
+                전체 계산기 보기
+              </Link>
+              <Link href="/consult" className="btn-secondary text-sm font-bold">
+                세무사 상담 신청
+              </Link>
             </div>
-            <Link href="/calculator" className="btn-secondary mt-5 w-full text-sm font-bold sm:mt-0 sm:w-auto">
-              전체 계산기 보기
-            </Link>
           </section>
 
           <FaqSection items={faqs} />

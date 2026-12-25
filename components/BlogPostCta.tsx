@@ -75,7 +75,28 @@ export function BlogPostCta({
             {secondaryLabel}
           </Link>
         ) : null}
+        <Link
+          href="/consult"
+          onClick={() =>
+            trackBlogCta({
+              slug,
+              href: "/consult",
+              calculatorType,
+              target: "consult",
+            })
+          }
+          className="inline-flex min-h-12 items-center justify-center rounded-xl border border-neutral-300 bg-white px-5 text-sm font-bold text-neutral-900 transition hover:border-neutral-900"
+        >
+          세무사 상담 신청
+        </Link>
       </div>
+      <p className="mt-3 text-xs leading-5 text-neutral-500">
+        계산 결과만으로 판단이 어려우면 상담 신청에서 상황을 남겨 주세요. 지역별 세무사는{" "}
+        <Link href="/region" className="font-semibold underline underline-offset-4">
+          지역 세무사 찾기
+        </Link>
+        에서도 확인할 수 있습니다.
+      </p>
     </div>
   );
 }

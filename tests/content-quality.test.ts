@@ -131,14 +131,16 @@ test("global layout preserves analytics and loads approved AdSense auto ads once
   assert.match(footer, /\/about/);
 });
 
-test("remote article batches stay registered and sitemap excludes regional details", () => {
+test("remote article batches stay registered and sitemap includes opened regions only", () => {
   const posts = readFileSync(new URL("../lib/blog/posts.ts", import.meta.url), "utf8");
   for (let part = 6; part <= 11; part++) {
     assert.match(posts, new RegExp(`import \\{ BLOG_ARTICLES_PART${part} \\}`));
     assert.match(posts, new RegExp(`^  BLOG_ARTICLES_PART${part},`, "m"));
   }
   const sitemap = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(sitemap, /regionSidoPath|regionSigunguPath|listActiveRegionPairs/);
+  assert.match(sitemap, /INDEXABLE_SIDOS/);
+  assert.match(sitemap, /REGION_GUIDES/);
+  assert.doesNotMatch(sitemap, /listActiveRegionPairs/);
   assert.doesNotMatch(sitemap, /new Date\(\)/);
   assert.match(sitemap, /new Date\(article.dateModified\)/);
 });
