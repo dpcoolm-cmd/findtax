@@ -4,8 +4,15 @@ import { CALCULATOR_SLUGS } from "@/lib/seo/calculators";
 import { getBaseUrl } from "@/lib/seo/site";
 import {
   calculatorPath,
+  regionSidoPath,
+  regionSigunguPath,
   situationPath,
 } from "@/lib/seo/urls";
+import {
+  INDEXABLE_SIDOS,
+  REGION_GUIDES,
+  REGION_GUIDE_LAST_MODIFIED,
+} from "@/lib/seo/region-guides";
 import { TAX_SITUATIONS } from "@/lib/situations";
 
 export const revalidate = 86400;
@@ -71,6 +78,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     urls.push({
       url: `${base}${calculatorPath(slug)}`,
       lastModified: new Date(CALCULATOR_LAST_MODIFIED),
+    });
+  }
+
+  // 단계적 색인 개방 지역만 등재한다 (나머지 지역 페이지는 noindex 유지).
+  for (const sido of INDEXABLE_SIDOS) {
+    urls.push({
+      url: `${base}${regionSidoPath(sido)}`,
+      lastModified: new Date(REGION_GUIDE_LAST_MODIFIED),
+    });
+  }
+  for (const guide of REGION_GUIDES) {
+    urls.push({
+      url: `${base}${regionSigunguPath(guide.sido, guide.sigungu)}`,
+      lastModified: new Date(REGION_GUIDE_LAST_MODIFIED),
     });
   }
 

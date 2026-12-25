@@ -13,6 +13,7 @@ import {
   internalLinksForSigungu,
 } from "@/lib/seo/auto-content";
 import { isValidSidoSigungu } from "@/lib/regions";
+import { getRegionGuide, isIndexableRegion } from "@/lib/seo/region-guides";
 import { absoluteUrl, calculatorPath, regionSidoPath, regionSigunguPath } from "@/lib/seo/urls";
 import { TAX_SITUATIONS } from "@/lib/situations";
 import {
@@ -39,13 +40,16 @@ export async function generateMetadata({
   const sigungu = decodeURIComponent(rg);
   const path = regionSigunguPath(sido, sigungu);
   const canonical = absoluteUrl(path);
-  const desc = `${sido} ${sigungu} 지역 세무사 목록과 상담 요청 정보를 확인할 수 있습니다.`;
+  const guide = getRegionGuide(sido, sigungu);
+  const desc = guide
+    ? `${sido} ${sigungu} 세무사 찾기와 지역 세무 이슈(${guide.issues.join(", ")}) 상담 정보를 확인할 수 있습니다.`
+    : `${sido} ${sigungu} 지역 세무사 목록과 상담 요청 정보를 확인할 수 있습니다.`;
 
   return {
     title: `${sido} ${sigungu} 세무사 찾기`,
     description: desc,
     alternates: { canonical },
-    robots: { index: false, follow: true },
+    robots: { index: isIndexableRegion(sido, sigungu), follow: true },
     openGraph: {
       url: canonical,
       title: `${sido} ${sigungu} 세무사 찾기`,
@@ -82,6 +86,7 @@ export default async function RegionSigunguPage({
     listTaxAccountants({ sido, sigungu }),
     listVerifiedPartners({ sido, sigungu }),
   ]);
+  const guide = getRegionGuide(sido, sigungu);
   const faqs = buildRegionSigunguFaq(sido, sigungu);
   const links = internalLinksForSigungu(sido, sigungu);
 
@@ -119,6 +124,40 @@ export default async function RegionSigunguPage({
               지금은 {sido} {sigungu} 안에서 이 이슈를 다뤄본 세무사를 찾는 단계예요. 상담 요청을 남기면 같은 문맥으로 바로 이어집니다.
             </p>
           </div>
+        ) : null}
+
+        {guide ? (
+          <section className="mt-6" aria-labelledby="region-guide-heading">
+            <h2 id="region-guide-heading" className="text-lg font-semibold text-brand">
+              {sigungu} 지역 세무 특성
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-neutral-700">{guide.profile}</p>
+            <p className="mt-3 text-sm font-medium text-neutral-800">
+              이 지역에서 자주 찾는 세무 이슈
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {guide.issues.map((issue) => (
+                <li
+                  key={issue}
+                  className="rounded-full bg-brand-light/60 px-3 py-1.5 text-xs font-medium text-brand-dark"
+                >
+                  {issue}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm text-neutral-600">
+              관할 세무서와 신고 안내는{" "}
+              <a
+                href="https://www.nts.go.kr"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-brand underline"
+              >
+                국세청 홈페이지
+              </a>
+              에서 확인할 수 있습니다.
+            </p>
+          </section>
         ) : null}
 
         {verifiedPartners.length > 0 ? (

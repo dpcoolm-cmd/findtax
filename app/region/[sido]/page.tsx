@@ -11,6 +11,7 @@ import {
   internalLinksForSigungu,
 } from "@/lib/seo/auto-content";
 import { getSigunguBySido } from "@/lib/regions";
+import { isIndexableSido } from "@/lib/seo/region-guides";
 import { absoluteUrl, regionSidoPath, regionSigunguPath, situationPath } from "@/lib/seo/urls";
 import { TAX_SITUATIONS } from "@/lib/situations";
 import { listActiveRegionPairs } from "@/lib/tax-accountants";
@@ -39,7 +40,7 @@ export async function generateMetadata({
     title: `${sido} 세무사 찾기`,
     description: desc,
     alternates: { canonical },
-    robots: { index: false, follow: true },
+    robots: { index: isIndexableSido(sido), follow: true },
     openGraph: {
       url: canonical,
       title: `${sido} 세무사 찾기`,
