@@ -14,8 +14,8 @@
  */
 export type AffiliateOffer = {
   id: string;
-  network: "adlix" | "adpick" | "keytoo";
-  model: "CPA" | "CPC";
+  network: "adlix" | "adpick" | "keytoo" | "myrealtrip";
+  model: "CPA" | "CPC" | "CPS";
   advertiser: string;
   url: string;
   enabled: boolean;
@@ -160,6 +160,25 @@ export const AFFILIATE_OFFERS: AffiliateOffer[] = [
     notice:
       "세무회계 문경의 제휴 광고입니다. FindTax 세무사 매칭과는 별개이며, 상담 신청 시 FindTax가 제휴 수수료를 지급받습니다.",
     disclosureAction: "상담 신청",
+  },
+  {
+    // 배너 파일럿 1단계(2026-12-26 검토·활성화): 여행자 세관 계산기 결과 하단 전용.
+    // 마이리얼트립 파트너 링크: 오사카 유니버설 스튜디오 재팬 입장권.
+    // 클릭은 /go/myrealtrip-japan-travel 이 affiliate_click 이벤트(offer_id·path)로 기록한다.
+    // 골프 패키지 링크를 여기에 쓰지 않는다(세관 계산기 방문 의도와 불일치).
+    id: "myrealtrip-japan-travel",
+    network: "myrealtrip",
+    model: "CPS",
+    advertiser: "마이리얼트립",
+    url: "https://myrealt.rip/1LWca76",
+    enabled: true,
+    eyebrow: "광고 · 일본 여행 준비",
+    title: "면세 한도 확인했다면, 일본 투어·티켓도 미리 챙기세요",
+    description:
+      "쇼핑 동선에 맞춰 현지 투어와 입장권을 미리 예약하면 현장에서 줄 서는 시간을 줄일 수 있습니다. 상품별 취소 조건과 이용 일정을 확인하고 예약하세요.",
+    buttonLabel: "마이리얼트립에서 일본 투어·티켓 보기",
+    notice: "마이리얼트립 제휴 광고입니다. 이 링크로 예약하면 FindTax가 제휴 수수료를 지급받습니다.",
+    disclosureAction: "예약",
   },
 ];
 
