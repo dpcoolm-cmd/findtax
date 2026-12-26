@@ -11,7 +11,11 @@ import {
   internalLinksForSigungu,
 } from "@/lib/seo/auto-content";
 import { getSigunguBySido } from "@/lib/regions";
-import { isIndexableSido } from "@/lib/seo/region-guides";
+import {
+  INDEXABLE_SIDOS,
+  REGION_GUIDES,
+  isIndexableSido,
+} from "@/lib/seo/region-guides";
 import { absoluteUrl, regionSidoPath, regionSigunguPath, situationPath } from "@/lib/seo/urls";
 import { TAX_SITUATIONS } from "@/lib/situations";
 import { listActiveRegionPairs } from "@/lib/tax-accountants";
@@ -21,7 +25,7 @@ export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const rows = await listActiveRegionPairs();
-  const sidos = [...new Set(rows.map((row) => row.sido))];
+  const sidos = [...new Set([...rows.map((row) => row.sido), ...INDEXABLE_SIDOS])];
   return sidos.map((sido) => ({ sido }));
 }
 
@@ -72,7 +76,14 @@ export default async function RegionSidoPage({
   const extraActiveDistricts = activeDistricts
     .filter((district) => !knownDistricts.includes(district))
     .sort((a, b) => a.localeCompare(b, "ko"));
-  const districts = [...orderedKnownDistricts, ...extraActiveDistricts];
+  // 색인 개방 가이드 구·군은 등록 세무사가 없어도 목록에 넣어
+  // sitemap에 오른 시도 페이지가 404가 되지 않게 한다.
+  const guideDistricts = REGION_GUIDES.filter((g) => g.sido === sido).map(
+    (g) => g.sigungu,
+  );
+  const districts = [
+    ...new Set([...orderedKnownDistricts, ...extraActiveDistricts, ...guideDistricts]),
+  ];
 
   if (!districts.length) notFound();
 

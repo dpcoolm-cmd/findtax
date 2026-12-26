@@ -4,6 +4,7 @@ import {
   getSituationLabel,
   type TaxSituation,
 } from "@/lib/situations";
+import { REGION_GUIDES } from "@/lib/seo/region-guides";
 import {
   absoluteUrl,
   calculatorPath,
@@ -77,10 +78,8 @@ export function buildSituationRegionBridge(
   situationId: string,
   label: string,
 ): string {
-  const picks = deterministicPick(REGIONS as typeof REGIONS, 3, `${situationId}|bridge`);
-  const names = picks
-    .map((p) => `${p.name} ${p.sigungu[0] ?? ""}`.trim())
-    .join(", ");
+  const picks = deterministicPick(REGION_GUIDES, 3, `${situationId}|bridge`);
+  const names = picks.map((p) => `${p.sido} ${p.sigungu}`).join(", ");
   return (
     `${label} 키워드로 방문한 사용자가 바로 지역 세무사를 찾을 수 있도록 ${names} 등 지역 허브 페이지와 상호 연결했습니다. ` +
     "지역 페이지에서는 해당 시·군·구에 등록된 세무사 목록과 프리미엄 노출, 무료 상담 신청 폼을 제공하며, 상황 페이지 간 이동으로 세목별 정보 탐색을 이어갈 수 있습니다. " +
@@ -192,11 +191,23 @@ export function internalLinksForSigungu(
   sido: string,
   sigungu: string,
 ): InternalLink[] {
-  const districts = getSigunguBySido(sido);
-  const others = deterministicPick(districts, 3, `${sido}|${sigungu}`, sigungu);
-  const links: InternalLink[] = others.map((d) => ({
-    href: regionSigunguPath(sido, d),
-    label: `${sido} ${d} 세무사`,
+  // noindex 지역 페이지로 크롤 신호를 흘리지 않도록 색인 개방 가이드끼리만 연결한다.
+  const sameSidoGuides = REGION_GUIDES.filter(
+    (g) => g.sido === sido && g.sigungu !== sigungu,
+  );
+  const guidePool =
+    sameSidoGuides.length >= 3
+      ? sameSidoGuides
+      : [
+          ...sameSidoGuides,
+          ...REGION_GUIDES.filter(
+            (g) => g.sido !== sido || g.sigungu === sigungu,
+          ).filter((g) => !(g.sido === sido && g.sigungu === sigungu)),
+        ];
+  const others = deterministicPick(guidePool, 3, `${sido}|${sigungu}`);
+  const links: InternalLink[] = others.map((g) => ({
+    href: regionSigunguPath(g.sido, g.sigungu),
+    label: `${g.sido} ${g.sigungu} 세무사`,
   }));
   const sit = deterministicPick(
     TAX_SITUATIONS as readonly TaxSituation[],
@@ -219,15 +230,13 @@ export function internalLinksForSigungu(
 
 export function internalLinksForSituation(situationId: string): InternalLink[] {
   const links: InternalLink[] = [];
-  const pickRegions = deterministicPick(REGIONS as typeof REGIONS, 4, situationId);
-  for (const r of pickRegions) {
-    const sg = r.sigungu[0];
-    if (sg) {
-      links.push({
-        href: regionSigunguPath(r.name, sg),
-        label: `${r.name} ${sg} 세무사 찾기`,
-      });
-    }
+  // 상황 페이지에서도 색인 개방 지역 가이드로만 링크한다 (noindex 지역 크롤 누수 방지).
+  const pickGuides = deterministicPick(REGION_GUIDES, 4, situationId);
+  for (const g of pickGuides) {
+    links.push({
+      href: regionSigunguPath(g.sido, g.sigungu),
+      label: `${g.sido} ${g.sigungu} 세무사 찾기`,
+    });
   }
   for (const s of TAX_SITUATIONS) {
     if (s.id !== situationId) {

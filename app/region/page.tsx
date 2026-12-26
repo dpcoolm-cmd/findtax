@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, MapPin } from "lucide-react";
 import { REGIONS } from "@/lib/regions";
 import { absoluteUrl, regionSidoPath, regionSigunguPath } from "@/lib/seo/urls";
 import { listActiveRegionPairs } from "@/lib/tax-accountants";
+import { INDEXABLE_SIDOS, REGION_GUIDES } from "@/lib/seo/region-guides";
 
 export const metadata: Metadata = {
   title: "지역별 세무사 찾기",
@@ -13,11 +14,13 @@ export const metadata: Metadata = {
 
 export default async function RegionIndexPage() {
   const activePairs = await listActiveRegionPairs();
-  const quickRegions = [...activePairs]
-    .sort((a, b) => `${a.sido}-${a.sigungu}`.localeCompare(`${b.sido}-${b.sigungu}`, "ko"))
-    .slice(0, 6);
-  // 등록 세무사가 없는 시·도는 상세 페이지가 404라 링크를 걸지 않는다.
-  const activeSidos = new Set(activePairs.map((pair) => pair.sido));
+  // 색인 개방 지역 가이드는 허브에서 직접 링크해 고립을 막는다.
+  const quickRegions = REGION_GUIDES;
+  // 등록 세무사가 없어도 색인 개방 시·도는 가이드 구·군 목록으로 렌더되므로 링크한다.
+  const activeSidos = new Set([
+    ...activePairs.map((pair) => pair.sido),
+    ...INDEXABLE_SIDOS,
+  ]);
 
   return (
     <div className="app-shell-frame pb-24 pt-10 md:pb-28">
@@ -78,9 +81,9 @@ export default async function RegionIndexPage() {
       </section>
 
       <section className="border-y border-line py-10" aria-labelledby="quick-region-title">
-        <p className="text-sm font-bold text-brand-dark">빠른 지역 선택</p>
+        <p className="text-sm font-bold text-brand-dark">지역 가이드</p>
         <h2 id="quick-region-title" className="mt-2 text-2xl font-extrabold text-ink">
-          주요 구·군으로 바로 이동
+          지역 세무 가이드 바로가기
         </h2>
         <div className="mt-5 flex flex-wrap gap-2">
           {quickRegions.map(({ sido, sigungu }) => (

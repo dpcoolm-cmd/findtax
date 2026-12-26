@@ -31,7 +31,7 @@ const STATIC_LAST_MODIFIED: Record<string, string> = {
   "/calculator/jangbu": "2026-07-19",
   "/calculator/retirement-income": "2026-09-06",
   "/calculator/savings-interest": "2026-09-24",
-  "/region": "2026-07-19",
+  "/region": "2026-12-26",
   "/about": "2026-09-11",
   "/editorial-policy": "2026-09-23",
   "/support": "2026-04-25",
