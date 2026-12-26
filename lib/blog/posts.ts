@@ -115,6 +115,7 @@ export function countBlogBodyChars(article: BlogArticle): number {
       s.h2, ...s.paragraphs, ...(s.checklist ?? []),
       ...(s.table ? [s.table.caption, ...s.table.headers, ...s.table.rows.flat()] : []),
     ]),
+    ...(article.faq?.flatMap((item) => [item.question, item.answer]) ?? []),
     article.closing,
   ];
   return parts.join("\n").length;

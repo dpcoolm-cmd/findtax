@@ -11,6 +11,8 @@ type BlogPostCtaProps = {
   calculatorType: string;
   secondaryHref?: string;
   secondaryLabel?: string;
+  /** intro: 첫 문단 직후 결정 지점용 컴팩트 박스, article_end: 글 끝 기본 박스 */
+  placement?: "intro" | "article_end";
 };
 
 function trackBlogCta(input: {
@@ -18,6 +20,7 @@ function trackBlogCta(input: {
   target: string;
   href: string;
   calculatorType: string;
+  placement: string;
 }) {
   trackSiteEvent("blog_cta_click", {
         blog_slug: input.slug,
@@ -26,7 +29,7 @@ function trackBlogCta(input: {
         calculator_type: input.calculatorType,
         path: typeof window !== "undefined" ? window.location.pathname : undefined,
         destination: input.href,
-        placement: "article_end",
+        placement: input.placement,
   });
 }
 
@@ -38,7 +41,25 @@ export function BlogPostCta({
   calculatorType,
   secondaryHref,
   secondaryLabel,
+  placement = "article_end",
 }: BlogPostCtaProps) {
+  if (placement === "intro") {
+    return (
+      <div className="mt-6 flex flex-col gap-3 rounded-lg border border-line-strong bg-surface-muted p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-base font-black leading-tight text-neutral-950">{title}</p>
+          <p className="mt-1 text-sm leading-6 text-neutral-700">{description}</p>
+        </div>
+        <Link
+          href={href}
+          onClick={() => trackBlogCta({ slug, href, calculatorType, target: "calculator", placement })}
+          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg bg-brand px-5 text-sm font-bold text-brand-dark transition-colors hover:bg-brand-light"
+        >
+          계산기로 확인하기 →
+        </Link>
+      </div>
+    );
+  }
   return (
     <div className="mt-12 rounded-lg border border-line-strong bg-surface-muted p-6">
       <p className="text-xs font-bold uppercase text-positive-deep">다음 단계</p>
@@ -53,6 +74,7 @@ export function BlogPostCta({
               href,
               calculatorType,
               target: "calculator",
+              placement,
             })
           }
           className="inline-flex min-h-12 items-center justify-center rounded-lg bg-brand px-5 text-sm font-bold text-brand-dark transition-colors hover:bg-brand-light"
@@ -68,6 +90,7 @@ export function BlogPostCta({
                 href: secondaryHref,
                 calculatorType,
                 target: "calculator",
+                placement,
               })
             }
             className="inline-flex min-h-12 items-center justify-center rounded-xl border border-neutral-300 bg-white px-5 text-sm font-bold text-neutral-900 transition hover:border-neutral-900"
@@ -83,6 +106,7 @@ export function BlogPostCta({
               href: "/consult",
               calculatorType,
               target: "consult",
+              placement,
             })
           }
           className="inline-flex min-h-12 items-center justify-center rounded-xl border border-neutral-300 bg-white px-5 text-sm font-bold text-neutral-900 transition hover:border-neutral-900"

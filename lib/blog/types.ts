@@ -28,4 +28,8 @@ export type BlogArticle = {
   sources?: { title: string; url: string; checkedAt: string }[];
   originalSource?: { title: string; url: string };
   revisionNote?: string;
+  /** 대표 이미지(자체 제작 인포그래픽 등). alt 필수, OG 이미지로도 쓰인다. */
+  image?: { src: string; alt: string; caption?: string };
+  /** 자주 묻는 질문 3개. 본문 FAQ 섹션과 FAQPage 구조화 데이터로 렌더링된다. */
+  faq?: { question: string; answer: string }[];
 };

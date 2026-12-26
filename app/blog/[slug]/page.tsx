@@ -52,6 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: `${article.datePublished}T09:00:00+09:00`,
       modifiedTime: `${article.dateModified}T09:00:00+09:00`,
+      // OG 이미지는 같은 폴더 opengraph-image.tsx가 글 제목으로 동적 생성한다.
     },
   };
 }
@@ -99,11 +100,25 @@ export default async function BlogPostPage({ params }: Props) {
     },
     keywords: article.keywords.join(", "),
     inLanguage: "ko-KR",
+    ...(article.image ? { image: absoluteUrl(article.image.src) } : {}),
   };
+
+  const faqJsonLd = article.faq?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: article.faq.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      }
+    : null;
 
   return (
     <>
       <JsonLd data={articleJsonLd} />
+      {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       <div className="bg-white">
       <article className="mx-auto max-w-[820px] px-4 py-12 sm:px-6 sm:py-16">
         <nav className="text-sm text-neutral-600">
@@ -159,6 +174,31 @@ export default async function BlogPostPage({ params }: Props) {
         <p className="mt-8 text-lg leading-relaxed text-neutral-800">
           {article.intro}
         </p>
+        {article.image ? (
+          <figure className="mt-6">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={article.image.src}
+              alt={article.image.alt}
+              width={1200}
+              height={630}
+              className="w-full rounded-lg border border-line"
+            />
+            {article.image.caption ? (
+              <figcaption className="mt-2 text-sm leading-6 text-neutral-500">
+                {article.image.caption}
+              </figcaption>
+            ) : null}
+          </figure>
+        ) : null}
+        <BlogPostCta
+          slug={article.slug}
+          title={cta.title}
+          description={cta.description}
+          href={cta.href}
+          calculatorType={cta.calculatorType}
+          placement="intro"
+        />
         {!hasSourceReferences(article) ? (
           <aside className="mt-5 border-l-4 border-amber-600 bg-amber-50 p-4 text-sm leading-7 text-ink">
             보관된 이전 글입니다. 출처 보완이 필요하므로 이 글만으로 신고나 거래를 결정하지 마세요.
@@ -211,6 +251,20 @@ export default async function BlogPostPage({ params }: Props) {
             ) : null}
           </section>
         ))}
+
+        {article.faq?.length ? (
+          <section className="mt-12 border-t border-line pt-8" aria-label="자주 묻는 질문">
+            <h2 className="text-2xl font-bold leading-snug text-ink">자주 묻는 질문</h2>
+            <div className="mt-5 space-y-6">
+              {article.faq.map((item) => (
+                <div key={item.question}>
+                  <h3 className="text-lg font-bold leading-snug text-ink">{item.question}</h3>
+                  <p className="mt-2 leading-8 text-ink-muted">{item.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <div className="mt-12 rounded-lg border border-line-strong bg-surface-muted p-6">
           <p className="leading-8 text-ink-muted">{article.closing}</p>
