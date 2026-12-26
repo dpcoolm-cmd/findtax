@@ -98,7 +98,7 @@ export function SideHustleTaxCalculator() {
         `             = ${won(result.annualRevenueWon)}`,
         `부업 이익 = 연 부업 수입 − 연 비용`,
         `          = ${won(result.annualProfitWon)}`,
-        `원천징수 추정 = 수입 × 3.3% 또는 혼합 기준 1.65%`,
+        `원천징수 추정 = 수입 × 2.2% 또는 혼합 기준 1.1% (2027년 1월 1일 이후 지급분, 지방소득세 포함)`,
         `             = ${won(result.estimatedWithholdingWon)}`,
         `단독 산출세액 참고치 = 부업 이익에 종합소득세율표 간이 적용`,
         `                  = ${won(result.sideOnlyIncomeTaxWon)}`,
@@ -181,14 +181,14 @@ export function SideHustleTaxCalculator() {
             </label>
 
             <label className="block text-sm font-semibold text-ink">
-              3.3% 원천징수 여부
+              2.2% 원천징수 여부 (2027년 기준)
               <select
                 className="mt-2 w-full rounded-2xl border border-line px-3 py-3"
                 value={withholdingType}
                 onChange={(e) => setWithholdingType(e.target.value as SideHustleWithholdingType)}
               >
                 <option value="mixed">일부는 떼고 일부는 안 뗌</option>
-                <option value="yes">대부분 3.3% 원천징수</option>
+                <option value="yes">대부분 2.2% 원천징수</option>
                 <option value="no">거의 원천징수 없음</option>
               </select>
             </label>
@@ -247,6 +247,9 @@ export function SideHustleTaxCalculator() {
                   <dd className="font-bold text-ink">{won(result.estimatedWithholdingWon)}</dd>
                 </div>
               </dl>
+              <p className="text-xs leading-5 text-ink-muted">
+                2027년 1월 1일 이후 지급분부터 일반 인적용역 원천징수는 3.3%에서 2.2%(지방소득세 포함)로 내려갑니다. 이는 세금 감면이 아니라 미리 떼는 선납액이 줄어드는 것으로, 최종 세액은 다음 해 5월 종합소득세 신고에서 정산됩니다. 환급받던 분은 환급액이 줄 수 있습니다.
+              </p>
 
               <div className="rounded-2xl bg-white p-4">
                 <p className="text-sm font-bold text-ink">다음으로 볼 계산기</p>

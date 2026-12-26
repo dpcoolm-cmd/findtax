@@ -45,9 +45,9 @@ export function calculateSideHustleTaxDiagnosis(
 
   const estimatedWithholding =
     input.withholdingType === "yes"
-      ? Math.floor(annualRevenue * 0.033)
+      ? Math.floor(annualRevenue * 0.022)
       : input.withholdingType === "mixed"
-        ? Math.floor(annualRevenue * 0.0165)
+        ? Math.floor(annualRevenue * 0.011)
         : 0;
 
   const sideOnlyIncomeTax = calculateComprehensiveIncomeTax(annualProfit);
