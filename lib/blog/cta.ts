@@ -10,6 +10,7 @@ export function getBlogIndexCta(category: BlogCategoryId | null) {
 
 export function getBlogCta(article: Pick<BlogArticle, "slug" | "h1">) {
   // Main subject determines the destination; incidental keywords must not win.
+  if (/^(2026-dual-income-child-deduction-allocation|2026-child-tax-credit-card-academy|연말정산-카드공제-체크카드-전환-계산|월세-세액공제-계약서-전입신고-이체내역|이직-중도퇴사-연말정산-원천징수영수증)$/.test(article.slug)) return { title: "연말정산 항목을 나눠 확인하세요", description: "이 글의 자녀·카드·월세·급여 합산 공제는 계산 예시와 국세청 안내를 확인하세요. FindTax 계산기 목록은 해당 공제와 전체 연말정산 환급액을 직접 계산하지 않습니다.", href: "/calculator", calculatorType: "directory" };
   if (article.slug === "초등-학원비-교육비-세액공제-2026") return { title: "연말정산의 공제 항목을 구분하세요", description: "교육비 공제액은 위 예시와 대상자별 한도를 확인하세요. 연금저축·IRP 등 다른 항목은 계산기에서 따로 확인할 수 있습니다.", href: "/calculator", calculatorType: "directory" };
   if (/^(2026-japan-tax-free-refund-guide|japan-donki-tax-free-food-consumption|visit-japan-web-family-qr-tax-free|japan-whisky-korea-duty-free-limit|japan-yen-exchange-card-atm-customs-rate|japan-tax-free-korea-entry-customs)$/.test(article.slug)) return { title: "귀국할 때 면세 범위를 확인하세요", description: "여행자 한 명의 면세 범위를 확인합니다. 한도를 넘거나 조건 확인이 필요한 경우 정밀 세액은 관세청 공식 예상세액 조회를 이용하세요.", href: "/calculator/travel-customs", calculatorType: "travel_customs" };
   const subject = `${article.slug} ${article.h1}`.toLowerCase();
