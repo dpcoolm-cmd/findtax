@@ -2,6 +2,7 @@ import type { BlogArticle } from "./types.ts";
 import type { BlogCategoryId } from "./categories.ts";
 
 export function getBlogIndexCta(category: BlogCategoryId | null) {
+  if (category === "travel") return { href: "/calculator/travel-customs", label: "해외여행 면세·관세 계산기 보기" };
   return category === "year_end"
     ? { href: "/calculator/연말정산", label: "연금저축·IRP 세액공제 계산하기" }
     : { href: "/calculator/부업", label: "부업 세금 계산기 보기" };
@@ -9,6 +10,8 @@ export function getBlogIndexCta(category: BlogCategoryId | null) {
 
 export function getBlogCta(article: Pick<BlogArticle, "slug" | "h1">) {
   // Main subject determines the destination; incidental keywords must not win.
+  if (article.slug === "초등-학원비-교육비-세액공제-2026") return { title: "연말정산의 공제 항목을 구분하세요", description: "교육비 공제액은 위 예시와 대상자별 한도를 확인하세요. 연금저축·IRP 등 다른 항목은 계산기에서 따로 확인할 수 있습니다.", href: "/calculator", calculatorType: "directory" };
+  if (/^(2026-japan-tax-free-refund-guide|japan-donki-tax-free-food-consumption|visit-japan-web-family-qr-tax-free|japan-whisky-korea-duty-free-limit|japan-yen-exchange-card-atm-customs-rate|japan-tax-free-korea-entry-customs)$/.test(article.slug)) return { title: "귀국할 때 면세 범위를 확인하세요", description: "여행자 한 명의 면세 범위를 확인합니다. 한도를 넘거나 조건 확인이 필요한 경우 정밀 세액은 관세청 공식 예상세액 조회를 이용하세요.", href: "/calculator/travel-customs", calculatorType: "travel_customs" };
   const subject = `${article.slug} ${article.h1}`.toLowerCase();
   const options = [
     { matches: /가업상속|가업승계/, title: "일반 상속·증여 비교가 필요한가요?", description: "일반 자산 이전의 참고 계산입니다. 가업상속공제 자격·주식평가·사후관리 추징은 계산하지 않습니다.", href: "/calculator/상속증여", calculatorType: "inheritance_gift" },

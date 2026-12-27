@@ -12,6 +12,7 @@ export type BlogCategoryId =
   | "property"
   | "inheritance"
   | "year_end"
+  | "travel"
   | "find_advisor";
 
 export interface BlogCategory {
@@ -59,6 +60,12 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     label: "연말정산·연금",
     description: "공제 전략과 연금·IRP·ISA",
     badgeClass: "bg-[#d9f2f0] text-[#0f5c58]",
+  },
+  {
+    id: "travel",
+    label: "해외여행·관세",
+    description: "해외 쇼핑 면세와 귀국 시 여행자 휴대품 신고",
+    badgeClass: "bg-[#e0f2fe] text-[#075985]",
   },
   {
     id: "find_advisor",

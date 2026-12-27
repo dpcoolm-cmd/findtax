@@ -28,6 +28,7 @@ import { BLOG_ARTICLES_PART37 } from "@/lib/blog/all-posts-part37";
 import { BLOG_ARTICLES_PART38 } from "@/lib/blog/all-posts-part38";
 import { BLOG_ARTICLES_PART39 } from "@/lib/blog/all-posts-part39";
 import { BLOG_ARTICLES_SPONSORED } from "@/lib/blog/all-posts-sponsored";
+import { RECOVERED_2026_12 } from "@/lib/blog/recovered-2026-12";
 import { mergeBlogExtra } from "@/lib/blog/extra-body";
 import type { BlogArticle } from "@/lib/blog/types";
 import { hasSourceReferences } from "./source-references";
@@ -73,6 +74,7 @@ const ALL_PARTS: BlogArticle[][] = [
   BLOG_ARTICLES_PART3,
   BLOG_ARTICLES_PART1,
   BLOG_ARTICLES_PART2,
+  RECOVERED_2026_12,
 ];
 
 function dedupeBySlug(articles: BlogArticle[]): BlogArticle[] {

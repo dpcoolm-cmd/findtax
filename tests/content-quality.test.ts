@@ -6,7 +6,8 @@ import { BLOG_ARTICLES_PART1 } from "../lib/blog/all-posts-part1.ts";
 import { mergeBlogExtra } from "../lib/blog/extra-body.ts";
 import { hasSourceReferences } from "../lib/blog/source-references.ts";
 import { getBlogCta, getBlogIndexCta } from "../lib/blog/cta.ts";
-import { BLOG_CATEGORIES } from "../lib/blog/categories.ts";
+import { RECOVERED_2026_12 } from "../lib/blog/recovered-2026-12.ts";
+import { BLOG_CATEGORIES, resolveBlogCategory } from "../lib/blog/categories.ts";
 import { BLOG_ARTICLES_PART10 } from "../lib/blog/all-posts-part10.ts";
 import { getContentReviewFlags } from "../lib/blog/content-audit.ts";
 
@@ -185,15 +186,47 @@ test("article CTA follows the main subject, with a generic fallback", () => {
   ]) assert.equal(getBlogCta({ slug, h1: slug }).href, href);
 });
 
-test("blog index CTA changes only for the year-end category", () => {
+test("blog index CTA changes only for year-end and travel categories", () => {
   const fallback = { href: "/calculator/부업", label: "부업 세금 계산기 보기" };
   assert.deepEqual(getBlogIndexCta(null), fallback);
   for (const { id } of BLOG_CATEGORIES) {
     assert.deepEqual(getBlogIndexCta(id), id === "year_end"
       ? { href: "/calculator/연말정산", label: "연금저축·IRP 세액공제 계산하기" }
-      : fallback);
+      : id === "travel"
+        ? { href: "/calculator/travel-customs", label: "해외여행 면세·관세 계산기 보기" }
+        : fallback);
   }
   const page = readFileSync(new URL("../app/blog/page.tsx", import.meta.url), "utf8");
   assert.match(page, /getBlogIndexCta\(activeCategory\)/);
   assert.match(page, /href=\{primaryCalculatorLink\.href\}[\s\S]*?\{primaryCalculatorLink\.label\}/);
+});
+
+test("restored priority URLs retain unique original slugs, dates, sources and safe CTA", () => {
+  const slugs = [
+    "초등-학원비-교육비-세액공제-2026", "pension-savings-irp-additional-contribution-2026",
+    "2026-japan-tax-free-refund-guide", "japan-donki-tax-free-food-consumption",
+    "visit-japan-web-family-qr-tax-free", "japan-whisky-korea-duty-free-limit",
+    "japan-yen-exchange-card-atm-customs-rate", "japan-tax-free-korea-entry-customs",
+  ];
+  assert.deepEqual(RECOVERED_2026_12.map((a) => a.slug), slugs);
+  for (const article of RECOVERED_2026_12) {
+    assert.ok(hasSourceReferences(article));
+    assert.ok(article.datePublished <= article.dateModified);
+    assert.ok(article.intro.length > 0 && article.closing.length > 0);
+    assert.deepEqual(mergeBlogExtra(article).sections, article.sections);
+    for (const section of article.sections) {
+      for (const row of section.table?.rows ?? [])
+        assert.equal(row.length, section.table?.headers.length);
+    }
+    if (article.category === "travel") {
+      assert.equal(resolveBlogCategory(article).id, "travel");
+      assert.equal(getBlogCta(article).href, "/calculator/travel-customs");
+      assert.match(getBlogCta(article).description, /한도를 넘거나 조건 확인이 필요한 경우 정밀 세액은 관세청 공식 예상세액 조회/);
+      assert.doesNotMatch(getBlogCta(article).description, /주류 사례의 참고 세액/);
+    }
+  }
+  assert.equal(getBlogCta(RECOVERED_2026_12[0]).href, "/calculator");
+  assert.equal(getBlogCta(RECOVERED_2026_12[1]).href, "/calculator/연말정산");
+  const catalog = readFileSync(new URL("../lib/blog/posts.ts", import.meta.url), "utf8");
+  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+\];/);
 });
