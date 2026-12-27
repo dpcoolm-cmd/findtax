@@ -5,7 +5,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { LeadForm } from "@/components/LeadForm";
 import { FaqSection } from "@/components/SeoBlocks";
 import { breadcrumbJsonLd, faqJsonLd, buildMainFaq } from "@/lib/seo/auto-content";
-import { absoluteUrl } from "@/lib/seo/urls";
+import { absoluteUrl, ogImages } from "@/lib/seo/urls";
 import { buildTaxCaseHandoffText } from "@/lib/tax-cases/handoff";
 import { getTaxCaseByToken } from "@/lib/tax-cases/server";
 
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl(path) },
   robots: { index: true, follow: true },
   openGraph: {
+    images: ogImages(),
     url: absoluteUrl(path),
     title: "세무사 무료 매칭 신청",
     description:

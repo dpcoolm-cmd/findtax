@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { FaqSection } from "@/components/SeoBlocks";
 import { StickyPageLeadSection } from "@/components/StickyPageLeadSection";
 import { breadcrumbJsonLd, buildMainFaq, faqJsonLd } from "@/lib/seo/auto-content";
-import { absoluteUrl } from "@/lib/seo/urls";
+import { absoluteUrl, ogImages } from "@/lib/seo/urls";
 import type { Metadata } from "next";
 
 export const revalidate = 86400;
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: desc,
   alternates: { canonical: absoluteUrl(path) },
   robots: { index: true, follow: true },
-  openGraph: { url: absoluteUrl(path), title, description: desc },
+  openGraph: { images: ogImages(), url: absoluteUrl(path), title, description: desc },
 };
 
 export default function JangbuCalculatorPage() {

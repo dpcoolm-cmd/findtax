@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { SupportRequestForm } from "@/components/SupportRequestForm";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { SurfaceCard } from "@/components/ui/SurfaceCard";
-import { absoluteUrl } from "@/lib/seo/urls";
+import { absoluteUrl, ogImages } from "@/lib/seo/urls";
 
 const path = "/support";
 
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl(path) },
   robots: { index: true, follow: true },
   openGraph: {
+    images: ogImages(),
     url: absoluteUrl(path),
     title: "FindTax 서비스 문의",
     description: "로그인 문제, 오류 신고, 기능 제안 등 서비스 운영 문의를 남겨 주세요.",

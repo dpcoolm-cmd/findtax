@@ -10,6 +10,14 @@ const FOOTER_LINKS = [
   { href: "/editorial-policy", label: "편집·수정 원칙" },
 ] as const;
 
+const GUIDE_LINKS = [
+  { href: "/blog/2027-연말정산-간소화-1월15일-부양가족-동의", label: "연말정산 간소화 1월 15일 개통" },
+  { href: "/blog/2026-2기-부가세-확정신고-1월25일", label: "부가세 확정신고 1월 25일 마감" },
+  { href: "/blog/2027-자동차세-연납-1월-신청", label: "자동차세 연납 1월 신청" },
+  { href: "/blog/연말정산-환급-늘리는-법", label: "연말정산 환급 늘리는 법" },
+  { href: "/situation", label: "상황별 세무 안내" },
+] as const;
+
 const SISTER_LINKS = [
   { href: "https://findarch.kr", label: "findarch.kr · 건축·토지 가이드" },
   { href: "https://worthit.kr", label: "worthit.kr · 일·소득 계획" },
@@ -43,6 +51,19 @@ export function Footer() {
             ))}
           </nav>
         </div>
+
+        <nav aria-label="자주 찾는 가이드" className="mt-12 border-t border-white/15 pt-6">
+          <p className="text-xs font-bold uppercase tracking-wide text-white/50">
+            자주 찾는 가이드
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/75">
+            {GUIDE_LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className="hover:text-brand">
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
 
         <nav
           aria-label="자매 사이트"

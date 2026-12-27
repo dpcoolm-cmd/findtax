@@ -37,6 +37,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const url = absoluteUrl(`/blog/${slug}`);
   const cleanTitle = stripBrandSuffix(article.metaTitle);
+  // 대표 이미지가 있으면 그것을, 없으면 같은 폴더 opengraph-image.tsx가
+  // 글 제목으로 동적 생성하는 이미지를 쓴다. 파일 컨벤션이 만드는 URL은
+  // 한글 slug가 이중 인코딩(%25EC...)돼 제목 없는 기본 이미지가 되므로,
+  // 여기서 한 번만 인코딩한 URL을 명시한다.
+  const imageUrl = article.image
+    ? absoluteUrl(article.image.src)
+    : absoluteUrl(`/blog/${encodeURIComponent(slug)}/opengraph-image`);
   return {
     title: cleanTitle,
     description: article.metaDescription,
@@ -52,7 +59,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: `${article.datePublished}T09:00:00+09:00`,
       modifiedTime: `${article.dateModified}T09:00:00+09:00`,
-      // OG 이미지는 같은 폴더 opengraph-image.tsx가 글 제목으로 동적 생성한다.
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: article.h1 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: cleanTitle,
+      description: article.metaDescription,
+      images: [imageUrl],
     },
   };
 }
@@ -69,13 +82,27 @@ export default async function BlogPostPage({ params }: Props) {
   const affiliateOffer = getAffiliateOfferForArticle(article, { noApprovedPartners: await hasNoApprovedPartners() });
   const category = resolveBlogCategory(article);
   // 같은 카테고리의 색인 대상 글로 내부링크를 이어 크롤·색인 신호를 모은다.
-  const relatedArticles = BLOG_ARTICLES.filter(
+  // 최신 4개만 고정하면 오래된 글은 관련글 링크를 거의 받지 못하므로,
+  // 글 slug 해시로 시작 위치를 돌려 카테고리 전체에 인바운드 링크가 퍼지게 한다.
+  const categoryPool = BLOG_ARTICLES.filter(
     (candidate) =>
       candidate.slug !== article.slug &&
       resolveBlogCategory(candidate).id === category.id,
-  )
-    .sort((a, b) => b.dateModified.localeCompare(a.dateModified))
-    .slice(0, 4);
+  ).sort((a, b) => b.dateModified.localeCompare(a.dateModified));
+  let slugHash = 0;
+  for (let i = 0; i < article.slug.length; i++) {
+    slugHash = (slugHash * 31 + article.slug.charCodeAt(i)) >>> 0;
+  }
+  const relatedStart = categoryPool.length ? slugHash % categoryPool.length : 0;
+  const relatedArticles = Array.from(
+    { length: Math.min(4, categoryPool.length) },
+    (_, i) => categoryPool[(relatedStart + i) % categoryPool.length],
+  );
+  // 대표 이미지가 없는 글은 동적 OG 이미지를 본문 대표 이미지로도 쓴다.
+  const coverImage = article.image ?? {
+    src: `/blog/${encodeURIComponent(slug)}/opengraph-image`,
+    alt: `${article.h1} 대표 이미지`,
+  };
 
   const articleJsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -93,14 +120,35 @@ export default async function BlogPostPage({ params }: Props) {
       "@type": "Organization",
       name: siteName,
       url: base,
+      logo: {
+        "@type": "ImageObject",
+        url: absoluteUrl("/images/hero-mark.svg"),
+      },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": url,
     },
     keywords: article.keywords.join(", "),
+    articleSection: category.label,
     inLanguage: "ko-KR",
-    ...(article.image ? { image: absoluteUrl(article.image.src) } : {}),
+    image: absoluteUrl(coverImage.src),
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "홈", item: absoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "세금 가이드", item: absoluteUrl("/blog") },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: category.label,
+        item: absoluteUrl(`/blog?category=${category.id}`),
+      },
+      { "@type": "ListItem", position: 4, name: article.h1, item: url },
+    ],
   };
 
   const faqJsonLd = article.faq?.length
@@ -118,6 +166,7 @@ export default async function BlogPostPage({ params }: Props) {
   return (
     <>
       <JsonLd data={articleJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
       {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       <div className="bg-white">
       <article className="mx-auto max-w-[820px] px-4 py-12 sm:px-6 sm:py-16">
@@ -174,23 +223,22 @@ export default async function BlogPostPage({ params }: Props) {
         <p className="mt-8 text-lg leading-relaxed text-neutral-800">
           {article.intro}
         </p>
-        {article.image ? (
-          <figure className="mt-6">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={article.image.src}
-              alt={article.image.alt}
-              width={1200}
-              height={630}
-              className="w-full rounded-lg border border-line"
-            />
-            {article.image.caption ? (
-              <figcaption className="mt-2 text-sm leading-6 text-neutral-500">
-                {article.image.caption}
-              </figcaption>
-            ) : null}
-          </figure>
-        ) : null}
+        <figure className="mt-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={coverImage.src}
+            alt={coverImage.alt}
+            width={1200}
+            height={630}
+            fetchPriority="high"
+            className="w-full rounded-lg border border-line"
+          />
+          {article.image?.caption ? (
+            <figcaption className="mt-2 text-sm leading-6 text-neutral-500">
+              {article.image.caption}
+            </figcaption>
+          ) : null}
+        </figure>
         <BlogPostCta
           slug={article.slug}
           title={cta.title}
@@ -321,6 +369,21 @@ export default async function BlogPostPage({ params }: Props) {
             </ul>
           </nav>
         ) : null}
+
+        <nav aria-label="세금 허브" className="mt-8 flex flex-wrap gap-2 text-sm font-semibold">
+          <Link href="/calculator" className="rounded-full border border-line bg-white px-4 py-2 text-neutral-800 hover:border-line-strong">
+            전체 계산기
+          </Link>
+          <Link href={`/blog?category=${category.id}`} className="rounded-full border border-line bg-white px-4 py-2 text-neutral-800 hover:border-line-strong">
+            {category.label} 가이드 더 보기
+          </Link>
+          <Link href="/situation" className="rounded-full border border-line bg-white px-4 py-2 text-neutral-800 hover:border-line-strong">
+            상황별 세무 안내
+          </Link>
+          <Link href="/region" className="rounded-full border border-line bg-white px-4 py-2 text-neutral-800 hover:border-line-strong">
+            지역별 세무사 찾기
+          </Link>
+        </nav>
 
         <BlogPostCta
           slug={article.slug}

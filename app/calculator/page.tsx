@@ -1,9 +1,20 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CalculatorDirectory } from "@/components/CalculatorDirectory";
 import { IndustryTaxDiagnosisHub } from "@/components/IndustryTaxDiagnosisHub";
 import { JsonLd } from "@/components/JsonLd";
+import { getBlogArticle } from "@/lib/blog/posts";
 import { breadcrumbJsonLd } from "@/lib/seo/auto-content";
-import { absoluteUrl } from "@/lib/seo/urls";
+import { CALCULATOR_DIRECTORY } from "@/lib/seo/calculators";
+import { absoluteUrl, ogImages } from "@/lib/seo/urls";
+
+/** 계산 전에 읽으면 입력 조건을 맞추기 쉬운 시즌·핵심 가이드 */
+const GUIDE_SLUGS = [
+  "2026-2기-부가세-확정신고-1월25일",
+  "연말정산-환급-늘리는-법",
+  "프리랜서-3점3-종합소득세-환급-추가납부",
+  "증여세-계산-방법-쉽게",
+] as const;
 
 export const revalidate = 86400;
 
@@ -17,6 +28,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl("/calculator") },
   robots: { index: true, follow: true },
   openGraph: {
+    images: ogImages(),
     url: absoluteUrl("/calculator"),
     title,
     description,
@@ -31,6 +43,20 @@ export default function CalculatorHubPage() {
           { name: "홈", url: "/" },
           { name: "계산기", url: "/calculator" },
         ])}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "세금·연금 계산기 전체 목록",
+          numberOfItems: CALCULATOR_DIRECTORY.length,
+          itemListElement: CALCULATOR_DIRECTORY.map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: item.title,
+            url: absoluteUrl(item.href),
+          })),
+        }}
       />
 
       <section className="border-b border-line bg-bg">
@@ -52,6 +78,27 @@ export default function CalculatorHubPage() {
       />
 
       <IndustryTaxDiagnosisHub />
+
+      <section aria-labelledby="calculator-guides-title" className="app-shell-frame py-12 sm:py-16">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="calculator-guides-title" className="text-2xl font-bold text-ink">계산 전에 읽을 가이드</h2>
+          <Link href="/blog" className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4">
+            전체 세금 가이드
+          </Link>
+        </div>
+        <div className="mt-6 grid gap-x-10 md:grid-cols-2">
+          {GUIDE_SLUGS.map((slug) => {
+            const article = getBlogArticle(slug);
+            if (!article) return null;
+            return (
+              <Link key={slug} href={`/blog/${slug}`} className="group border-t border-line py-6">
+                <h3 className="text-lg font-bold leading-snug text-ink group-hover:underline underline-offset-4">{article.h1}</h3>
+                <p className="mt-2 line-clamp-2 text-sm leading-7 text-ink-muted">{article.metaDescription}</p>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </>
   );
 }

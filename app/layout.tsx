@@ -36,6 +36,11 @@ export const metadata: Metadata = {
   creator: siteName,
   publisher: siteName,
   category: "business",
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteName} 찾기`,
+    description: siteDescription,
+  },
   openGraph: {
     type: "website",
     locale: "ko_KR",

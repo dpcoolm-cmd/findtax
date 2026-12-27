@@ -4,13 +4,13 @@ import { RetirementIncomeCalculator } from "@/components/calculators/RetirementI
 import { RETIREMENT_REFERENCE } from "@/lib/calculators/retirement-income";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/seo/auto-content";
-import { absoluteUrl } from "@/lib/seo/urls";
+import { absoluteUrl, ogImages } from "@/lib/seo/urls";
 
 const path = "/calculator/retirement-income";
 const title = "퇴직연금 노후월급 계산기 | 월 얼마가 부족할까?";
 const description = "퇴직연금 자산, 국민연금 시작 나이, 생활비와 물가를 반영해 부족생활비·자산 지속기간·추가 필요자금을 비교하세요. 가입 없이 무료로 계산합니다.";
 export const metadata: Metadata = { title, description, alternates: { canonical: absoluteUrl(path) },
-  robots: { index: true, follow: true }, openGraph: { title, description, url: absoluteUrl(path), type: "website" },
+  robots: { index: true, follow: true }, openGraph: { images: ogImages(), title, description, url: absoluteUrl(path), type: "website" },
   twitter: { card: "summary", title, description } };
 
 export default function RetirementIncomePage() {

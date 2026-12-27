@@ -3,7 +3,7 @@ import Link from "next/link";
 import { TravelCustomsCalculator } from "@/components/calculators/TravelCustomsCalculator";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/seo/auto-content";
-import { absoluteUrl } from "@/lib/seo/urls";
+import { absoluteUrl, ogImages } from "@/lib/seo/urls";
 import { TRAVEL_RULES } from "@/lib/calculators/travel-customs";
 import { getAffiliateOfferById } from "@/config/affiliate-offers";
 import { AffiliateDisclosure, AffiliateOfferCard } from "@/components/monetization/AffiliateOfferCard";
@@ -11,7 +11,7 @@ import { AffiliateDisclosure, AffiliateOfferCard } from "@/components/monetizati
 const path = "/calculator/travel-customs";
 const title = "해외여행 면세·관세 계산기 | 800달러·술 2L·일본 면세 환급 - FindTax";
 const description = "한국 입국 면세한도를 확인하고 일본 소비세 환급, 카드 청구액, 국내 가격을 따로 비교해 보세요. 확인되지 않은 세액은 숫자로 단정하지 않습니다.";
-export const metadata: Metadata = { title, description, alternates: { canonical: absoluteUrl(path) }, robots: { index: true, follow: true }, openGraph: { title, description, url: absoluteUrl(path), type: "website" }, twitter: { card: "summary", title, description } };
+export const metadata: Metadata = { title, description, alternates: { canonical: absoluteUrl(path) }, robots: { index: true, follow: true }, openGraph: { images: ogImages(), title, description, url: absoluteUrl(path), type: "website" }, twitter: { card: "summary_large_image", title, description } };
 
 export default function TravelCustomsPage() {
   const travelOffer = getAffiliateOfferById("myrealtrip-japan-travel");

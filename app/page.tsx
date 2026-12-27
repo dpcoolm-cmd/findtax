@@ -17,6 +17,13 @@ export const metadata: Metadata = {
   openGraph: { url: absoluteUrl("/"), title: "FindTax | 사업과 판매의 세금, 다음 할 일까지", description },
 };
 
+/** 2027년 1월 시즌 핵심 가이드. 시즌이 바뀌면 이 목록을 교체한다. */
+const SEASONAL_GUIDES = [
+  { slug: "2027-연말정산-간소화-1월15일-부양가족-동의", when: "1월 15일 개통", summary: "부양가족 자료제공동의와 조회되지 않는 의료비, 일괄제공 동의 기한까지." },
+  { slug: "2026-2기-부가세-확정신고-1월25일", when: "1월 25일 마감", summary: "일반과세자 7~12월, 간이과세자 1년 실적과 예정고지 차감 확인." },
+  { slug: "2027-자동차세-연납-1월-신청", when: "1월 신청", summary: "자동차세 연납 신청 기간과 공제 구조, 위택스·이택스 신청 순서." },
+  { slug: "연말정산-환급-늘리는-법", when: "제출 전 확인", summary: "연금저축·IRP, 월세, 신용카드 공제 한도를 숫자로 대조하기." },
+] as const;
 const STARTER_GUIDES = [
   { slug: "부가세-신고-세무사-직접-판단", audience: "사업자·셀러", summary: "직접 신고와 세무사 의뢰, 자료 상태에 맞춰 판단하기." },
   { slug: "프리랜서-3점3-종합소득세-환급-추가납부", audience: "프리랜서·부업", summary: "이미 뗀 3.3%와 최종 세금이 다른 이유 알아보기." },
@@ -49,6 +56,27 @@ export default function HomePage() {
               <Calculator size={17} aria-hidden />전체 계산기<ArrowRight size={17} aria-hidden />
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="seasonal-guides-title" className="app-shell-frame pt-12 sm:pt-16">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="seasonal-guides-title" className="flex items-center gap-3 text-2xl font-bold text-ink"><BookOpen size={23} aria-hidden />2027년 1월, 먼저 확인할 세금 일정</h2>
+          <Link href="/blog" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink underline underline-offset-4">전체 가이드<ArrowRight size={17} aria-hidden /></Link>
+        </div>
+        <div className="mt-6 grid gap-x-10 md:grid-cols-2">
+          {SEASONAL_GUIDES.map((guide) => {
+            const article = getBlogArticle(guide.slug);
+            if (!article) return null;
+            return (
+              <Link key={guide.slug} href={`/blog/${guide.slug}`} className="group border-t border-line py-6">
+                <p className="text-sm font-semibold text-brand-dark">{guide.when}</p>
+                <h3 className="mt-3 text-xl font-bold leading-snug text-ink group-hover:underline underline-offset-4">{article.h1}</h3>
+                <p className="mt-3 text-sm leading-7 text-ink-muted">{guide.summary}</p>
+                <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-ink">읽어보기<ArrowRight size={16} aria-hidden /></span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

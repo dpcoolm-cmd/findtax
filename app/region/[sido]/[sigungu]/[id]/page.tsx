@@ -20,6 +20,7 @@ import {
   regionAccountantPath,
   regionSidoPath,
   regionSigunguPath,
+  ogImages,
 } from "@/lib/seo/urls";
 import {
   getTaxAccountantBySlug,
@@ -59,6 +60,7 @@ export async function generateMetadata({
     // 리뷰·전문분야 등 콘텐츠 보강 전까지 noindex 유지 (지역 목록 페이지는 계속 색인).
     robots: { index: false, follow: true },
     openGraph: {
+      images: ogImages(),
       url: canonical,
       title: accountant.office_name,
       description: desc,

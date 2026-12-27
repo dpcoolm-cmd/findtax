@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/seo/auto-content";
-import { absoluteUrl, situationPath } from "@/lib/seo/urls";
+import { absoluteUrl, situationPath, ogImages } from "@/lib/seo/urls";
 import { TAX_SITUATIONS } from "@/lib/situations";
 
 export const revalidate = 86400;
@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl(path) },
   robots: { index: true, follow: true },
   openGraph: {
+    images: ogImages(),
     url: absoluteUrl(path),
     title: "상황별 세금 안내",
     description:

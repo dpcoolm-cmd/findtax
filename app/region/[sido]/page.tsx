@@ -16,7 +16,7 @@ import {
   REGION_GUIDES,
   isIndexableSido,
 } from "@/lib/seo/region-guides";
-import { absoluteUrl, regionSidoPath, regionSigunguPath, situationPath } from "@/lib/seo/urls";
+import { absoluteUrl, regionSidoPath, regionSigunguPath, situationPath, ogImages } from "@/lib/seo/urls";
 import { TAX_SITUATIONS } from "@/lib/situations";
 import { listActiveRegionPairs } from "@/lib/tax-accountants";
 
@@ -46,6 +46,7 @@ export async function generateMetadata({
     alternates: { canonical },
     robots: { index: isIndexableSido(sido), follow: true },
     openGraph: {
+      images: ogImages(),
       url: canonical,
       title: `${sido} 세무사 찾기`,
       description: desc,

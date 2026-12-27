@@ -23,10 +23,10 @@ export const revalidate = 86400;
  *  changefreq/priority도 구글이 사용하지 않아 넣지 않는다.)
  */
 const STATIC_LAST_MODIFIED: Record<string, string> = {
-  "/": "2026-09-23",
+  "/": "2026-12-27",
   "/consult": "2026-07-25",
   "/situation": "2026-07-19",
-  "/calculator": "2026-09-06",
+  "/calculator": "2026-12-27",
   "/calculator/travel-customs": "2026-10-26",
   "/calculator/jangbu": "2026-07-19",
   "/calculator/retirement-income": "2026-09-06",

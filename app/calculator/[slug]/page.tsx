@@ -17,9 +17,10 @@ import { JsonLd } from "@/components/JsonLd";
 import { FaqSection } from "@/components/SeoBlocks";
 import { StickyPageLeadSection } from "@/components/StickyPageLeadSection";
 import { TaxRulesBadge } from "@/components/TaxRulesBadge";
-import { breadcrumbJsonLd, buildMainFaq, faqJsonLd } from "@/lib/seo/auto-content";
+import { getBlogArticle } from "@/lib/blog/posts";
+import { breadcrumbJsonLd, buildMainFaq } from "@/lib/seo/auto-content";
 import { CALCULATOR_SLUGS, isCalculatorSlug, type CalculatorSlug } from "@/lib/seo/calculators";
-import { absoluteUrl, calculatorPath } from "@/lib/seo/urls";
+import { absoluteUrl, calculatorPath, ogImages } from "@/lib/seo/urls";
 import type { Metadata } from "next";
 
 export const revalidate = 86400;
@@ -77,9 +78,25 @@ export async function generateMetadata({
     description: desc,
     alternates: { canonical },
     robots: { index: true, follow: true },
-    openGraph: { url: canonical, title: titles[slug], description: desc },
+    openGraph: { images: ogImages(), url: canonical, title: titles[slug], description: desc },
   };
 }
+
+/** 계산기별 관련 가이드. 색인 대상 글만 연결한다. */
+const guideSlugs: Record<CalculatorSlug, string[]> = {
+  "1인사업자": ["2026-2기-부가세-확정신고-1월25일", "간편장부-복식부기-기장의무-기준금액", "사업자-비용처리-되는것-안되는것-15가지"],
+  부업: ["프리랜서-3점3-종합소득세-환급-추가납부", "애드센스-쿠팡파트너스-부업-종합소득세", "직장인-부업-회사-알까-건강보험료"],
+  종합소득세: ["프리랜서-3점3-종합소득세-환급-추가납부", "경정청구-5년-환급-방법", "간편장부-복식부기-기장의무-기준금액"],
+  양도세: ["미국주식-양도세-손익통산-250만원-연말매도", "오피스텔-취득세-종부세-주택수-포함"],
+  부가세: ["2026-2기-부가세-확정신고-1월25일", "부가세-신고-방법-개인사업자", "부가세-매입세액-불공제-항목"],
+  증여세: ["증여세-계산-방법-쉽게", "증여재산공제-한도-배우자-자녀", "가족간-차용증-증여세-적정이자율"],
+  취득세: ["오피스텔-취득세-종부세-주택수-포함", "종합부동산세-분납-신청방법"],
+  퇴직금: ["퇴직금-irp-해지-세금-연금수령-방법", "연금저축계좌-세액공제-입문"],
+  "4대보험": ["직장인-부업-회사-알까-건강보험료", "사업자-비용처리-되는것-안되는것-15가지"],
+  주휴수당: ["사업자-비용처리-되는것-안되는것-15가지", "프리랜서-3점3-종합소득세-환급-추가납부"],
+  연말정산: ["2027-연말정산-간소화-1월15일-부양가족-동의", "연말정산-환급-늘리는-법", "isa-연금저축-irp-차이"],
+  상속증여: ["증여세-계산-방법-쉽게", "상속세-신고기한-배우자공제", "부담부증여-단순증여-비교"],
+};
 
 function CalculatorBySlug({ slug }: { slug: CalculatorSlug }) {
   switch (slug) {
@@ -154,7 +171,6 @@ export default async function CalculatorPage({
           { name: titles[slug], url: path },
         ])}
       />
-      <JsonLd data={faqJsonLd(faqs, url)} />
 
       <div className="app-shell-frame pb-24 pt-10 md:pb-28">
         <div className="space-y-10">
@@ -252,6 +268,30 @@ export default async function CalculatorPage({
                 세무사 상담 신청
               </Link>
             </div>
+          </section>
+
+          <section className="rounded-lg border border-line bg-white p-6">
+            <SectionLabel>related_guides</SectionLabel>
+            <h2 className="mt-3 text-2xl font-black text-ink">계산 전에 읽을 가이드</h2>
+            <ul className="mt-4 space-y-3 text-sm">
+              {guideSlugs[slug].map((guideSlug) => {
+                const article = getBlogArticle(guideSlug);
+                if (!article) return null;
+                return (
+                  <li key={guideSlug}>
+                    <Link
+                      href={`/blog/${guideSlug}`}
+                      className="font-semibold text-neutral-800 underline underline-offset-4 hover:text-brand-dark"
+                    >
+                      {article.h1}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <Link href="/blog" className="mt-4 inline-flex min-h-11 items-center text-sm font-bold text-ink underline underline-offset-4">
+              전체 세금 가이드 보기
+            </Link>
           </section>
 
           <FaqSection items={faqs} />

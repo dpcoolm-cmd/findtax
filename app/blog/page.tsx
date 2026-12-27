@@ -8,25 +8,23 @@ import {
   resolveBlogCategory,
   type BlogCategoryId,
 } from "@/lib/blog/categories";
+import { JsonLd } from "@/components/JsonLd";
 import { BLOG_ARTICLES } from "@/lib/blog/posts";
-import { absoluteUrl } from "@/lib/seo/urls";
+import { breadcrumbJsonLd } from "@/lib/seo/auto-content";
+import { absoluteUrl, ogImages } from "@/lib/seo/urls";
 
 const path = "/blog";
 const PAGE_SIZE = 25;
+const DESCRIPTION =
+  "종합소득세, 양도세, 부가세, 증여세, 지역별 세무사 찾기 등 실무에 도움이 되는 글을 모았습니다.";
 
-export const metadata: Metadata = {
-  title: "세무·신고 블로그",
-  description:
-    "종합소득세, 양도세, 부가세, 증여세, 지역별 세무사 찾기 등 실무에 도움이 되는 글을 모았습니다.",
-  alternates: { canonical: absoluteUrl(path) },
-  robots: { index: true, follow: true },
-  openGraph: {
-    url: absoluteUrl(path),
-    title: "세무·신고 블로그 | findtax.kr",
-    description:
-      "종합소득세, 양도세, 부가세, 증여세, 지역별 세무사 찾기 등 실무에 도움이 되는 글을 모았습니다.",
-  },
-};
+const CALCULATOR_LINKS = [
+  { href: "/calculator/부가세", label: "부가세 계산기" },
+  { href: "/calculator/연말정산", label: "연금·IRP 절세 계산기" },
+  { href: "/calculator/종합소득세", label: "종합소득세 계산기" },
+  { href: "/calculator/양도세", label: "양도세 계산기" },
+  { href: "/calculator/증여세", label: "증여세 계산기" },
+] as const;
 
 type BlogIndexPageProps = {
   searchParams?: Promise<{
@@ -53,6 +51,38 @@ function buildHref(page: number, category: BlogCategoryId | null) {
   return qs ? `/blog?${qs}` : "/blog";
 }
 
+/**
+ * 카테고리·페이지 목록은 각자 자기 canonical을 갖는다. 전부 /blog으로
+ * canonical을 몰면 2페이지 이후에만 링크된 오래된 글의 발견 경로가 약해진다.
+ */
+export async function generateMetadata({
+  searchParams,
+}: BlogIndexPageProps): Promise<Metadata> {
+  const resolved = searchParams ? await searchParams : {};
+  const rawCategory = firstParam(resolved.category);
+  const category: BlogCategoryId | null =
+    rawCategory && isBlogCategoryId(rawCategory) ? rawCategory : null;
+  const page = getPageNumber(resolved.page);
+  const canonical = absoluteUrl(buildHref(page, category));
+  const categoryLabel = category ? getBlogCategory(category).label : null;
+  const title = categoryLabel
+    ? `${categoryLabel} 가이드${page > 1 ? ` ${page}페이지` : ""}`
+    : `세무·신고 블로그${page > 1 ? ` ${page}페이지` : ""}`;
+  return {
+    title,
+    description: DESCRIPTION,
+    alternates: { canonical },
+    robots: { index: true, follow: true },
+    openGraph: {
+      images: ogImages(),
+      url: canonical,
+      title: `${title} | findtax.kr`,
+      description: DESCRIPTION,
+    },
+    twitter: { card: "summary_large_image", title, description: DESCRIPTION },
+  };
+}
+
 export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps) {
   const resolvedSearchParams = searchParams ? await searchParams : {};
 
@@ -71,8 +101,28 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps
   const visibleArticles = filteredArticles.slice(start, start + PAGE_SIZE);
   const activeCategoryInfo = activeCategory ? getBlogCategory(activeCategory) : null;
 
+  const itemListJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: activeCategoryInfo ? `${activeCategoryInfo.label} 가이드` : "세무·신고 블로그",
+    numberOfItems: visibleArticles.length,
+    itemListElement: visibleArticles.map((article, index) => ({
+      "@type": "ListItem",
+      position: start + index + 1,
+      name: article.h1,
+      url: absoluteUrl(`/blog/${encodeURIComponent(article.slug)}`),
+    })),
+  };
+
   return (
     <div className="app-shell-frame py-10 sm:py-14">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "홈", url: "/" },
+          { name: "세금 가이드", url: "/blog" },
+        ])}
+      />
+      <JsonLd data={itemListJsonLd} />
       <nav className="text-sm font-semibold text-ink-soft">
         <Link href="/" className="hover:text-ink">
           홈
@@ -146,6 +196,24 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps
         </Link>
       </div>
 
+      <nav aria-label="관련 계산기" className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
+        {CALCULATOR_LINKS.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="rounded-full border border-line bg-white px-4 py-2 text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
+          >
+            {link.label}
+          </Link>
+        ))}
+        <Link
+          href="/calculator"
+          className="rounded-full border border-line bg-white px-4 py-2 text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
+        >
+          전체 계산기
+        </Link>
+      </nav>
+
       <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {visibleArticles.map((a) => {
           const category = resolveBlogCategory(a);
@@ -155,6 +223,16 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps
               href={`/blog/${a.slug}`}
               className="group flex min-h-[280px] flex-col rounded-lg border border-line bg-white p-5 transition-colors duration-200 hover:border-line-strong hover:bg-surface-muted"
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={a.image?.src ?? `/blog/${encodeURIComponent(a.slug)}/opengraph-image`}
+                alt=""
+                width={1200}
+                height={630}
+                loading="lazy"
+                decoding="async"
+                className="mb-4 aspect-[1200/630] w-full rounded-md border border-line object-cover"
+              />
               <div className="flex items-center justify-between gap-3">
                 <span className={`rounded-md px-2.5 py-1 text-xs font-bold ${category.badgeClass}`}>
                   {category.label}

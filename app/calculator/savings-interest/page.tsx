@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { SavingsInterestCalculator } from "@/components/calculators/SavingsInterestCalculator";
 import { SAVINGS_INTEREST_REFERENCE } from "@/lib/calculators/savings-interest";
 import { breadcrumbJsonLd } from "@/lib/seo/auto-content";
-import { absoluteUrl } from "@/lib/seo/urls";
+import { absoluteUrl, ogImages } from "@/lib/seo/urls";
 
 const path = "/calculator/savings-interest";
 const title = "예금·적금 이자 계산기 | 세후 만기 금액 계산";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: absoluteUrl(path) },
   robots: { index: true, follow: true },
-  openGraph: { title, description, url: absoluteUrl(path), type: "website" },
+  openGraph: { images: ogImages(), title, description, url: absoluteUrl(path), type: "website" },
   twitter: { card: "summary", title, description },
 };
 

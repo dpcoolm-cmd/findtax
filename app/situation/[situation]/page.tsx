@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { SurfaceCard } from "@/components/ui/SurfaceCard";
 import { breadcrumbJsonLd, faqJsonLd, TAX_SITUATIONS } from "@/lib/seo/auto-content";
-import { absoluteUrl, calculatorPath, regionSigunguPath, situationPath } from "@/lib/seo/urls";
+import { absoluteUrl, calculatorPath, regionSigunguPath, situationPath, ogImages } from "@/lib/seo/urls";
 
 export const revalidate = 86400;
 
@@ -546,6 +546,7 @@ export async function generateMetadata({
     alternates: { canonical },
     robots: { index: true, follow: true },
     openGraph: {
+      images: ogImages(),
       url: canonical,
       title: label,
       description,
