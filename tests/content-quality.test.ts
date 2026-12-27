@@ -5,7 +5,8 @@ import { BLOG_ARTICLES_PART4 } from "../lib/blog/all-posts-part4.ts";
 import { BLOG_ARTICLES_PART1 } from "../lib/blog/all-posts-part1.ts";
 import { mergeBlogExtra } from "../lib/blog/extra-body.ts";
 import { hasSourceReferences } from "../lib/blog/source-references.ts";
-import { getBlogCta } from "../lib/blog/cta.ts";
+import { getBlogCta, getBlogIndexCta } from "../lib/blog/cta.ts";
+import { BLOG_CATEGORIES } from "../lib/blog/categories.ts";
 import { BLOG_ARTICLES_PART10 } from "../lib/blog/all-posts-part10.ts";
 import { getContentReviewFlags } from "../lib/blog/content-audit.ts";
 
@@ -182,4 +183,17 @@ test("article CTA follows the main subject, with a generic fallback", () => {
     ["연금저축-irp-etf-구성-초보", "/calculator/retirement-income"],
     ["재산세-9월-정기분-납부", "/calculator"],
   ]) assert.equal(getBlogCta({ slug, h1: slug }).href, href);
+});
+
+test("blog index CTA changes only for the year-end category", () => {
+  const fallback = { href: "/calculator/부업", label: "부업 세금 계산기 보기" };
+  assert.deepEqual(getBlogIndexCta(null), fallback);
+  for (const { id } of BLOG_CATEGORIES) {
+    assert.deepEqual(getBlogIndexCta(id), id === "year_end"
+      ? { href: "/calculator/연말정산", label: "연금저축·IRP 세액공제 계산하기" }
+      : fallback);
+  }
+  const page = readFileSync(new URL("../app/blog/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /getBlogIndexCta\(activeCategory\)/);
+  assert.match(page, /href=\{primaryCalculatorLink\.href\}[\s\S]*?\{primaryCalculatorLink\.label\}/);
 });

@@ -10,6 +10,7 @@ import {
 } from "@/lib/blog/categories";
 import { JsonLd } from "@/components/JsonLd";
 import { BLOG_ARTICLES } from "@/lib/blog/posts";
+import { getBlogIndexCta } from "@/lib/blog/cta";
 import { breadcrumbJsonLd } from "@/lib/seo/auto-content";
 import { absoluteUrl, ogImages } from "@/lib/seo/urls";
 
@@ -100,6 +101,7 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps
   const start = (currentPage - 1) * PAGE_SIZE;
   const visibleArticles = filteredArticles.slice(start, start + PAGE_SIZE);
   const activeCategoryInfo = activeCategory ? getBlogCategory(activeCategory) : null;
+  const primaryCalculatorLink = getBlogIndexCta(activeCategory);
 
   const itemListJsonLd = {
     "@context": "https://schema.org",
@@ -191,8 +193,8 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps
             : "전체 글"}{" "}
           · {filteredArticles.length.toLocaleString("ko-KR")}개 · {currentPage}/{totalPages}페이지
         </p>
-        <Link href="/calculator/부업" className="btn-secondary min-h-11 px-5 text-sm font-bold">
-          부업 세금 계산기 보기
+        <Link href={primaryCalculatorLink.href} className="btn-secondary min-h-11 px-5 text-sm font-bold">
+          {primaryCalculatorLink.label}
         </Link>
       </div>
 

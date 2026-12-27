@@ -1,4 +1,11 @@
 import type { BlogArticle } from "./types.ts";
+import type { BlogCategoryId } from "./categories.ts";
+
+export function getBlogIndexCta(category: BlogCategoryId | null) {
+  return category === "year_end"
+    ? { href: "/calculator/연말정산", label: "연금저축·IRP 세액공제 계산하기" }
+    : { href: "/calculator/부업", label: "부업 세금 계산기 보기" };
+}
 
 export function getBlogCta(article: Pick<BlogArticle, "slug" | "h1">) {
   // Main subject determines the destination; incidental keywords must not win.
