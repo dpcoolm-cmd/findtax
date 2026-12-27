@@ -14,6 +14,7 @@ export function getBlogCta(article: Pick<BlogArticle, "slug" | "h1">) {
     { matches: /양도/, title: "현재 조건의 양도세를 확인하세요", description: "개정안의 혜택을 확정해 반영하지 않습니다. 보유·거주 요건과 적용 제한을 함께 확인하세요.", href: "/calculator/양도세", calculatorType: "transfer_tax" },
     { matches: /연금|irp|연말정산/, title: "연금·IRP 납입 공제액을 확인하세요", description: "소득 구간과 납입액에 따른 세액공제 추정치입니다. 실제 환급액이나 ETF 수익을 보장하지 않습니다.", href: "/calculator/연말정산", calculatorType: "year_end_tax" },
     { matches: /종합소득세|프리랜서|3[.점]3|플랫폼노동자|인적용역/, title: "종합소득세 신고 준비를 확인하세요", description: "수입·비용과 증빙 상태를 정리하고 검토할 항목을 살펴봅니다. 기본 산출세액 계산은 환급액 정산과 다릅니다.", href: "/calculator/종합소득세", calculatorType: "income_decision" },
+    { matches: /자동차세/, title: "다른 세금 일정과 계산기도 확인하세요", description: "자동차세 연납 공제액은 위택스·이택스 신청 화면 금액이 최종 기준입니다. 다른 세목은 계산기 목록에서 적용 범위와 가정을 먼저 확인하세요.", href: "/calculator", calculatorType: "directory" },
   ];
   const found = options.find((option) => option.matches.test(subject));
   return found ?? { title: "다른 세금도 궁금하다면", description: "필요한 계산기를 찾아 적용 범위와 가정을 먼저 확인하세요.", href: "/calculator", calculatorType: "directory" };
