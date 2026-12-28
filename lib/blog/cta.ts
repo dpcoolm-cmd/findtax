@@ -10,6 +10,7 @@ export function getBlogIndexCta(category: BlogCategoryId | null) {
 
 export function getBlogCta(article: Pick<BlogArticle, "slug" | "h1">) {
   // Main subject determines the destination; incidental keywords must not win.
+  if (/^(상속세-면제-한도-총정리|자녀-전세자금-증여세|종합부동산세-고지서-이의신청-심사청구)$/.test(article.slug)) return { title: "조건과 증빙부터 확인하세요", description: "위 법령과 국세청 안내를 먼저 확인하세요. FindTax 계산기 목록은 상속공제의 실제 요건, 증여·차용 인정 또는 고지처분 불복을 직접 판단하지 않습니다.", href: "/calculator", calculatorType: "directory" };
   if (article.slug === "양도세-필요경비-인정-항목") return { title: "인정 비용을 구분한 뒤 양도차익을 확인하세요", description: "사용자가 입력한 취득가액과 필요경비를 반영한 참고 계산입니다. 개별 비용의 세법상 인정 여부는 판단하지 않으므로 취득 부대비용을 중복 입력하지 마세요.", href: "/calculator/양도세", calculatorType: "transfer_tax" };
   if (/^(일시적-2주택-비과세-기한|결혼자금-증여-1억-공제-조건)$/.test(article.slug)) return { title: "특례 조건과 날짜를 먼저 확인하세요", description: "위 공식 자료에서 법적 요건을 확인하세요. FindTax 계산기 목록은 일시적 2주택 처분기한이나 혼인·출산 증여재산공제 자격을 직접 판단하지 않습니다.", href: "/calculator", calculatorType: "directory" };
   if (/^(노란우산공제-소득공제-한도-확대-2026|미국ETF-직접투자-국내상장ETF-세금비교|배당-2천만원-금융소득종합과세-건강보험료)$/.test(article.slug)) return { title: "세금과 실제 고지 조건을 구분하세요", description: "위 법령과 운영기관 안내에서 실제 적용 조건을 확인하세요. FindTax 계산기 목록은 노란우산·ETF·ISA·금융소득 분리과세 및 건강보험 보수 외 소득을 직접 계산하지 않습니다.", href: "/calculator", calculatorType: "directory" };

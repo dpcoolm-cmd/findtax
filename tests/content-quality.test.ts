@@ -7,6 +7,7 @@ import { mergeBlogExtra } from "../lib/blog/extra-body.ts";
 import { hasSourceReferences } from "../lib/blog/source-references.ts";
 import { getBlogCta, getBlogIndexCta } from "../lib/blog/cta.ts";
 import { RECOVERED_2026_12_P4 } from "../lib/blog/recovered-2026-12-p4.ts";
+import { RECOVERED_2026_12_P5 } from "../lib/blog/recovered-2026-12-p5.ts";
 import { RECOVERED_2026_12_P3 } from "../lib/blog/recovered-2026-12-p3.ts";
 import { RECOVERED_2026_12_P2 } from "../lib/blog/recovered-2026-12-p2.ts";
 import { RECOVERED_2026_12_P1 } from "../lib/blog/recovered-2026-12-p1.ts";
@@ -232,7 +233,7 @@ test("restored priority URLs retain unique original slugs, dates, sources and sa
   assert.equal(getBlogCta(RECOVERED_2026_12[0]).href, "/calculator");
   assert.equal(getBlogCta(RECOVERED_2026_12[1]).href, "/calculator/연말정산");
   const catalog = readFileSync(new URL("../lib/blog/posts.ts", import.meta.url), "utf8");
-  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+RECOVERED_2026_12_P3,\s+RECOVERED_2026_12_P4,\s+\];/);
+  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+RECOVERED_2026_12_P3,\s+RECOVERED_2026_12_P4,\s+RECOVERED_2026_12_P5,\s+\];/);
 });
 
 test("P1 restores five original year-end guides with limited and accurate directory CTA", () => {
@@ -298,4 +299,16 @@ test("P4 restores three original property and marriage guides without unsupporte
   assert.match(getBlogCta(RECOVERED_2026_12_P4[0]).description, /판단하지 않으므로/);
   for (const article of RECOVERED_2026_12_P4.slice(1)) { assert.equal(getBlogCta(article).href, "/calculator"); assert.match(getBlogCta(article).description, /직접 판단하지 않습니다/); }
   assert.match(RECOVERED_2026_12_P4[1].intro, /2년 이내/);
+});
+
+
+test("P5 restores three original inheritance and tax-objection guides with scoped CTA", () => {
+  const expected = [["상속세-면제-한도-총정리", "2026-10-10"], ["자녀-전세자금-증여세", "2026-10-10"], ["종합부동산세-고지서-이의신청-심사청구", "2026-10-03"]];
+  assert.deepEqual(RECOVERED_2026_12_P5.map(a => [a.slug, a.datePublished]), expected);
+  for (const a of RECOVERED_2026_12_P5) {
+    assert.ok(hasSourceReferences(a)); assert.equal(a.dateModified, "2026-12-28");
+    assert.deepEqual(mergeBlogExtra(a).sections, a.sections);
+    assert.equal(getBlogCta(a).href, "/calculator"); assert.match(getBlogCta(a).description, /직접 판단하지 않습니다/);
+    for (const s of a.sections) for (const row of s.table?.rows ?? []) assert.equal(row.length, s.table?.headers.length);
+  }
 });
