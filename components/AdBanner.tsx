@@ -15,7 +15,7 @@ export function AdBanner({
   slot?: string;
   className?: string;
 }) {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
+  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID ?? "ca-pub-8715120205322652";
 
   useEffect(() => {
     if (!client || !slot) return;

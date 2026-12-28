@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogPostCta } from "@/components/BlogPostCta";
+import { SiteAdMid } from "@/components/SiteAdZones";
 import { AffiliateDisclosure, AffiliateOfferCard } from "@/components/monetization/AffiliateOfferCard";
 import { getAffiliateOfferForArticle } from "@/config/affiliate-offers";
 import { hasNoApprovedPartners } from "@/lib/partner-availability";
@@ -351,6 +352,8 @@ export default async function BlogPostPage({ params }: Props) {
             {" · "}<Link href="/support" className="font-semibold text-neutral-800 underline underline-offset-4">오류 제보</Link>
           </p>
         </aside>
+
+        <SiteAdMid />
 
         {relatedArticles.length ? (
           <nav aria-label="관련 가이드" className="mt-10 border-t border-line pt-6">
