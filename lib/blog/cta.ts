@@ -10,6 +10,7 @@ export function getBlogIndexCta(category: BlogCategoryId | null) {
 
 export function getBlogCta(article: Pick<BlogArticle, "slug" | "h1">) {
   // Main subject determines the destination; incidental keywords must not win.
+  if (article.slug === "2026-세제개편-양도세-장기보유특별공제") return { title: "장기거주 공제 적용연도를 확인하세요", description: "FindTax 계산기 목록은 2028년 장기거주 소득공제와 2029년 공제 한도의 실제 자격·세액을 직접 계산하지 않습니다. 위 확정 법률과 적용 시행령을 먼저 확인하세요.", href: "/calculator", calculatorType: "directory" };
   if (article.slug === "신용카드-소득공제-자녀추가공제-세제개편안") return { title: "귀속연도별 카드공제 조건을 확인하세요", description: "FindTax 계산기 목록은 2027년 카드 소득공제나 자녀별 실제 환급액을 직접 계산하지 않습니다. 위 적용 법령과 국세청 안내를 먼저 확인하세요.", href: "/calculator", calculatorType: "directory" };
   if (article.slug === "overseas-tax-refund-guide-japan-europe-singapore-thailand-taiwan-australia") return { title: "귀국할 때 한국 면세 범위를 확인하세요", description: "해외 현지 환급액이 아닌 여행자 한 명의 한국 입국 면세 범위를 확인합니다. 한도를 넘거나 조건 확인이 필요한 경우 관세청 공식 예상세액 조회를 이용하세요.", href: "/calculator/travel-customs", calculatorType: "travel_customs" };
   if (/^(2026-세제개편-양도세-1주택자-기본공제-확대|2026-세제개편-고령자-지방이주-양도세-감면|소상공인-카드수수료-환급-조회)$/.test(article.slug)) return { title: "최신 제도와 공식 조회 결과를 확인하세요", description: "위 법령과 공식 운영기관을 먼저 확인하세요. FindTax 계산기 목록은 2027년 장기거주주택 기본공제, 지방이주 감면 또는 가맹점 카드수수료 환급의 실제 자격·금액을 직접 판단하지 않습니다.", href: "/calculator", calculatorType: "directory" };
