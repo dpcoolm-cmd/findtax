@@ -12,6 +12,8 @@ export type WeeklyHolidayInput = {
   ordinaryWeeklyWorkDays: number;
   /** 4주(4주 미만은 해당 기간) 동안 주별 소정시간·일수 일정, 본인·통상근로자 각각 일별 시간 균등 */
   stableSchedule: WeeklyHolidayCondition;
+  employee: WeeklyHolidayCondition;
+  workedDuringWeek: WeeklyHolidayCondition;
   attended: WeeklyHolidayCondition;
   employedFullWeek: WeeklyHolidayCondition;
 };
@@ -34,10 +36,12 @@ function ineligible(reason: string): WeeklyHolidayResult {
 export function calculateWeeklyHolidayPay(input: WeeklyHolidayInput): WeeklyHolidayResult {
   const { hourlyWon: h, weeklyWorkHours: wh, weeklyWorkDays: wd, ordinaryWeeklyWorkHours: oh, ordinaryWeeklyWorkDays: od } = input;
   if (![h, wh, wd, oh, od].every(Number.isFinite) || !Number.isSafeInteger(h) || h <= 0 || h > 1_000_000_000 ||
-      !Number.isInteger(wd) || wd < 1 || wd > 7 || !Number.isInteger(od) || od < 1 || od > 7 ||
+      !Number.isInteger(wd) || wd < 1 || wd > 6 || !Number.isInteger(od) || od < 1 || od > 6 ||
       wh <= 0 || wh > 40 || oh <= 0 || oh > 40 || wh > wd * 8 || oh > od * 8 || wh > oh || (wh === oh && wd !== od)) {
     return review("입력값 또는 비교 대상 근로조건을 확인하세요. 일반 소정근로시간 범위와 같은 업무 통상근로자 기준에서 벗어나는 경우 별도 확인이 필요합니다.");
   }
+  if (input.employee !== "yes") return review("근로기준법상 근로자에 해당하는지 확인하세요. 계약 명칭만으로 판단하지 않습니다.");
+  if (input.workedDuringWeek !== "yes") return review("해당 주 실제 근로제공 여부를 확인하세요. 전부 휴가·휴업 등은 별도 확인이 필요합니다.");
   if (input.stableSchedule !== "yes") {
     return review("4주(4주 미만 근로 시 해당 기간) 동안 일정한 주별 소정근로시간·일수 및 본인·통상근로자 각각의 일별 균등 근무시간이 확인되지 않아 금액을 산정하지 않습니다.");
   }

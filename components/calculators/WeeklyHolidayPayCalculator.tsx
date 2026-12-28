@@ -25,6 +25,8 @@ export function WeeklyHolidayPayCalculator() {
   const [weeklyDays, setWeeklyDays] = useState("");
   const [ordinaryHours, setOrdinaryHours] = useState("");
   const [ordinaryDays, setOrdinaryDays] = useState("");
+  const [employee, setEmployee] = useState<WeeklyHolidayCondition>("unknown");
+  const [worked, setWorked] = useState<WeeklyHolidayCondition>("unknown");
   const [stable, setStable] = useState<WeeklyHolidayCondition>("unknown");
   const [attendance, setAttendance] = useState<WeeklyHolidayCondition>("unknown");
   const [relationship, setRelationship] = useState<WeeklyHolidayCondition>("unknown");
@@ -32,18 +34,18 @@ export function WeeklyHolidayPayCalculator() {
   const result = useMemo(() => {
     const h = parsePositiveWonString(hourly, 1_000_000_000);
     const wh = parsePositiveDecimalString(weeklyHours, 40);
-    const wd = parsePositiveIntString(weeklyDays, 7);
+    const wd = parsePositiveIntString(weeklyDays, 6);
     const oh = parsePositiveDecimalString(ordinaryHours, 40);
-    const od = parsePositiveIntString(ordinaryDays, 7);
+    const od = parsePositiveIntString(ordinaryDays, 6);
     if (!h.ok) return { err: hourly.trim() ? h.error : null, data: null, inputs: null };
     if (!wh.ok) return { err: wh.error, data: null, inputs: null };
     if (!wd.ok) return { err: wd.error, data: null, inputs: null };
     if (!oh.ok) return { err: oh.error, data: null, inputs: null };
     if (!od.ok) return { err: od.error, data: null, inputs: null };
-    const inputs = { hourlyWon: h.value, weeklyWorkHours: wh.value, weeklyWorkDays: wd.value, ordinaryWeeklyWorkHours: oh.value, ordinaryWeeklyWorkDays: od.value, stableSchedule: stable, attended: attendance, employedFullWeek: relationship };
+    const inputs = { hourlyWon: h.value, weeklyWorkHours: wh.value, weeklyWorkDays: wd.value, ordinaryWeeklyWorkHours: oh.value, ordinaryWeeklyWorkDays: od.value, stableSchedule: stable, employee, workedDuringWeek: worked, attended: attendance, employedFullWeek: relationship };
     const data = calculateWeeklyHolidayPay(inputs);
     return { err: null as string | null, data, inputs };
-  }, [hourly, weeklyHours, weeklyDays, ordinaryHours, ordinaryDays, stable, attendance, relationship]);
+  }, [hourly, weeklyHours, weeklyDays, ordinaryHours, ordinaryDays, stable, employee, worked, attendance, relationship]);
 
   const formulaBody = useMemo(() => {
     if (!result.data || !result.inputs) return null;
@@ -102,12 +104,26 @@ export function WeeklyHolidayPayCalculator() {
       </label>
       <p className="mt-1.5 text-xs text-neutral-500">같은 사업장에서 같은 종류의 업무를 하는 통상근로자의 계약조건을 입력하세요. 비교할 통상근로자가 없거나 모르는 경우 임의로 입력하지 말고 공식 상담으로 확인하세요.</p>
       <label className="mt-4 block text-sm font-medium text-neutral-800">
+        근로기준법상 근로자에 해당하나요?
+        <select className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-2.5" value={employee} onChange={(e) => setEmployee(e.target.value as WeeklyHolidayCondition)}>
+          <option value="unknown">확인하지 못함</option><option value="yes">예, 근로자 요건 확인</option><option value="no">아니오, 근로자 아님</option>
+        </select>
+      </label>
+      <p className="mt-1.5 text-xs text-neutral-500">도급·프리랜서 등 계약 명칭만으로 근로자 여부가 정해지지 않습니다. 실질에 따라 확인하세요.</p>
+      <label className="mt-4 block text-sm font-medium text-neutral-800">
+        해당 주 실제 근로를 제공한 날이 있나요?
+        <select className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-2.5" value={worked} onChange={(e) => setWorked(e.target.value as WeeklyHolidayCondition)}>
+          <option value="unknown">확인하지 못함</option><option value="yes">예, 실제 근로한 날 있음</option><option value="no">아니오, 주 전체 휴가·휴업 등</option>
+        </select>
+      </label>
+      <p className="mt-1.5 text-xs text-neutral-500">한 주 전체 휴가·휴업 등 실제 근로를 제공하지 않은 특수 상황은 별도 확인하며 금액을 산정하지 않습니다.</p>
+      <label className="mt-4 block text-sm font-medium text-neutral-800">
         고정 근무표 조건
         <select className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-2.5" value={stable} onChange={(e) => setStable(e.target.value as WeeklyHolidayCondition)}>
           <option value="unknown">확인하지 못함</option><option value="yes">예, 일정함</option><option value="no">아니오, 불규칙함</option>
         </select>
       </label>
-      <p className="mt-1.5 text-xs text-neutral-500">4주(근로기간이 4주 미만인 경우 해당 기간)의 완전한 주별 소정시간·일수가 동일하고, 본인과 통상근로자 각각의 근로일별 시간도 같은 경우에만 선택하세요. 일별 시간이 다른 통상근로자, 교대·변동·단기 일정은 별도 확인이 필요합니다.</p>
+      <p className="mt-1.5 text-xs text-neutral-500">4주(근로기간이 4주 미만인 경우 해당 기간)의 완전한 주별 소정시간·일수가 동일하고, 본인과 통상근로자 각각의 근로일별 시간도 같은 경우에만 선택하세요. 일별 시간이 다른 경우, 교대·변동 일정, 완전한 주가 아닌 부분 주 및 주 7일 일정은 이 계산기의 산정 범위 밖입니다.</p>
       <label className="mt-4 block text-sm font-medium text-neutral-800">
         해당 주 소정근로일을 개근했나요?
         <select className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-2.5" value={attendance} onChange={(e) => setAttendance(e.target.value as WeeklyHolidayCondition)}>
