@@ -9,6 +9,7 @@ import { getBlogCta, getBlogIndexCta } from "../lib/blog/cta.ts";
 import { RECOVERED_2026_12_P4 } from "../lib/blog/recovered-2026-12-p4.ts";
 import { RECOVERED_2026_12_P5 } from "../lib/blog/recovered-2026-12-p5.ts";
 import { RECOVERED_2026_12_P6 } from "../lib/blog/recovered-2026-12-p6.ts";
+import { RECOVERED_2026_12_P7 } from "../lib/blog/recovered-2026-12-p7.ts";
 import { RECOVERED_2026_12_P3 } from "../lib/blog/recovered-2026-12-p3.ts";
 import { RECOVERED_2026_12_P2 } from "../lib/blog/recovered-2026-12-p2.ts";
 import { RECOVERED_2026_12_P1 } from "../lib/blog/recovered-2026-12-p1.ts";
@@ -234,7 +235,7 @@ test("restored priority URLs retain unique original slugs, dates, sources and sa
   assert.equal(getBlogCta(RECOVERED_2026_12[0]).href, "/calculator");
   assert.equal(getBlogCta(RECOVERED_2026_12[1]).href, "/calculator/연말정산");
   const catalog = readFileSync(new URL("../lib/blog/posts.ts", import.meta.url), "utf8");
-  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+RECOVERED_2026_12_P3,\s+RECOVERED_2026_12_P4,\s+RECOVERED_2026_12_P5,\s+RECOVERED_2026_12_P6,\s+\];/);
+  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+RECOVERED_2026_12_P3,\s+RECOVERED_2026_12_P4,\s+RECOVERED_2026_12_P5,\s+RECOVERED_2026_12_P6,\s+RECOVERED_2026_12_P7,\s+\];/);
 });
 
 test("P1 restores five original year-end guides with limited and accurate directory CTA", () => {
@@ -324,4 +325,20 @@ test("P6 restores three original insurance, tax arrears and inherited-right guid
     assert.equal(getBlogCta(a).href, "/calculator"); assert.match(getBlogCta(a).description, /직접 판단하지 않습니다/);
     for (const s of a.sections) for (const row of s.table?.rows ?? []) assert.equal(row.length, s.table?.headers.length);
   }
+});
+
+
+test("P7 restores three original enacted 2027 property and historical merchant refund guides with limited CTA", () => {
+  const expected = [["2026-세제개편-양도세-1주택자-기본공제-확대", "2026-10-03"], ["2026-세제개편-고령자-지방이주-양도세-감면", "2026-10-03"], ["소상공인-카드수수료-환급-조회", "2026-11-28"]];
+  assert.deepEqual(RECOVERED_2026_12_P7.map(a => [a.slug, a.datePublished]), expected);
+  for (const a of RECOVERED_2026_12_P7) {
+    assert.ok(hasSourceReferences(a)); assert.equal(a.dateModified, "2026-12-28");
+    assert.deepEqual(mergeBlogExtra(a).sections, a.sections);
+    assert.equal(getBlogCta(a).href, "/calculator"); assert.match(getBlogCta(a).description, /직접 판단하지 않습니다/);
+    for (const s of a.sections) for (const row of s.table?.rows ?? []) assert.equal(row.length, s.table?.headers.length);
+  }
+  assert.match(RECOVERED_2026_12_P7[0].intro, /아직 시행 전/);
+  assert.match(RECOVERED_2026_12_P7[1].intro, /아직 시행 전/);
+  assert.match(RECOVERED_2026_12_P7[1].intro, /60세 이상/);
+  assert.match(RECOVERED_2026_12_P7[2].intro, /2026년/);
 });
