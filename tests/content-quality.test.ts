@@ -17,6 +17,7 @@ import { RECOVERED_2026_12_P1 } from "../lib/blog/recovered-2026-12-p1.ts";
 import { RECOVERED_2026_12 } from "../lib/blog/recovered-2026-12.ts";
 import { BLOG_CATEGORIES, resolveBlogCategory } from "../lib/blog/categories.ts";
 import { BLOG_ARTICLES_PART10 } from "../lib/blog/all-posts-part10.ts";
+import { BLOG_ARTICLES_PART5 } from "../lib/blog/all-posts-part5.ts";
 import { getContentReviewFlags } from "../lib/blog/content-audit.ts";
 
 test("revised policy articles distinguish proposals throughout the reading path", () => {
@@ -361,4 +362,22 @@ test("P8 restores the original cross-border tax refund and enacted card deductio
   assert.equal(resolveBlogCategory(RECOVERED_2026_12_P8[1]).id, "year_end");
   const card = getBlogCta(RECOVERED_2026_12_P8[1]);
   assert.equal(card.href, "/calculator"); assert.match(card.description, /직접 계산하지 않습니다/);
+});
+
+
+test("enacted long-hold deduction distinguishes 2028 and 2029 with qualified CTA and original date", () => {
+  const original = BLOG_ARTICLES_PART5.find(a => a.slug === "2026-세제개편-양도세-장기보유특별공제")!;
+  const article = mergeBlogExtra(original);
+  assert.equal(article.datePublished, "2026-08-17");
+  assert.equal(article.dateModified, "2026-12-28");
+  assert.deepEqual(article.sections, original.sections);
+  assert.ok(hasSourceReferences(article));
+  assert.match(article.intro, /법률 제22151호/);
+  assert.match(article.intro, /2028년 1월 1일 이후/);
+  assert.match(JSON.stringify(article.sections), /48%.*32%.*16%/);
+  assert.match(JSON.stringify(article.sections), /4,800만원.*3,200만원.*1,600만원/);
+  assert.match(JSON.stringify(article.sections), /1년 이상 계속 거주/);
+  assert.match(JSON.stringify(article.sections), /각각 20억원.*각각 10억원/);
+  assert.equal(getBlogCta(article).href, "/calculator");
+  assert.match(getBlogCta(article).description, /직접 계산하지 않습니다/);
 });
