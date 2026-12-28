@@ -281,11 +281,32 @@ test("비과세 요건을 별도 확인한 12억원 이하 1주택만 0원 처�
   assert.equal(result.finalTaxWon, 0);
 });
 
-test("주 15시간 경계에서만 주휴수당이 발생한다", () => {
-  assert.equal(calculateWeeklyHolidayPay({ hourlyWon: 10_000, weeklyWorkHours: 14.9, weeklyWorkDays: 5 }).qualifies, false);
-  const result = calculateWeeklyHolidayPay({ hourlyWon: 10_000, weeklyWorkHours: 15, weeklyWorkDays: 5 });
+test("주휴수당: 본인 근무일이 아니라 비교 통상근로자의 근무일로 나눈다", () => {
+  const base = { hourlyWon: 10_320, weeklyWorkHours: 24, weeklyWorkDays: 3, ordinaryWeeklyWorkHours: 40, ordinaryWeeklyWorkDays: 5, stableSchedule: "yes", employee: "yes", workedDuringWeek: "yes", attended: "yes", employedFullWeek: "yes" } as const;
+  const result = calculateWeeklyHolidayPay(base);
   assert.equal(result.qualifies, true);
-  assert.equal(result.weeklyHolidayPay, 30_000);
+  assert.equal(result.dailyPrescribedHours, 4.8);
+  assert.equal(result.weeklyHolidayPay, 49_536);
+  assert.equal(result.effectiveHourlyWithHoliday, 12_384);
+  assert.ok(Math.abs((result.monthlyEstimateWithHoliday ?? 0) - 1_291_403.52) < 1e-6);
+  assert.equal(result.effectiveHourlyWithHoliday! * base.weeklyWorkHours, 297_216);
+  assert.equal(calculateWeeklyHolidayPay({ ...base, hourlyWon: 10_700, weeklyWorkHours: 15 }).weeklyHolidayPay, 32_100);
+  assert.equal(calculateWeeklyHolidayPay({ ...base, weeklyWorkHours: 40, weeklyWorkDays: 5 }).weeklyHolidayPay, 82_560);
+  assert.equal(calculateWeeklyHolidayPay({ ...base, weeklyWorkDays: 4 }).weeklyHolidayPay, 49_536);
+  assert.equal(calculateWeeklyHolidayPay({ ...base, ordinaryWeeklyWorkHours: 32, ordinaryWeeklyWorkDays: 4 }).weeklyHolidayPay, 61_920);
+});
+test("주휴수당: 확인된 고정 일정의 평균 주 15시간 경계, 개근·존속 조건 및 미확인", () => {
+  const base = { hourlyWon: 10_000, weeklyWorkHours: 15, weeklyWorkDays: 3, ordinaryWeeklyWorkHours: 40, ordinaryWeeklyWorkDays: 5, stableSchedule: "yes", employee: "yes", workedDuringWeek: "yes", attended: "yes", employedFullWeek: "yes" } as const;
+  assert.equal(calculateWeeklyHolidayPay({ ...base, weeklyWorkHours: 14.9 }).weeklyHolidayPay, 0);
+  assert.equal(calculateWeeklyHolidayPay(base).weeklyHolidayPay, 30_000);
+  assert.equal(calculateWeeklyHolidayPay({ ...base, weeklyWorkHours: 16 }).weeklyHolidayPay, 32_000);
+  assert.equal(calculateWeeklyHolidayPay({ ...base, attended: "no" }).weeklyHolidayPay, 0);
+  assert.equal(calculateWeeklyHolidayPay({ ...base, employedFullWeek: "no" }).weeklyHolidayPay, 0);
+  for (const change of [{ employee: "unknown" }, { employee: "no" }, { workedDuringWeek: "unknown" }, { workedDuringWeek: "no" }, { weeklyWorkDays: 7 }, { ordinaryWeeklyWorkDays: 7 }, { stableSchedule: "unknown" }, { stableSchedule: "no" }, { attended: "unknown" }, { employedFullWeek: "unknown" }, { ordinaryWeeklyWorkDays: 0 }, { ordinaryWeeklyWorkHours: 20, weeklyWorkHours: 24 }, { weeklyWorkHours: 40, weeklyWorkDays: 3 }, { hourlyWon: NaN }, { weeklyWorkHours: 40, weeklyWorkDays: 6 }] as const) {
+    assert.equal(calculateWeeklyHolidayPay({ ...base, ...change }).status, "review");
+    assert.equal(calculateWeeklyHolidayPay({ ...base, ...change }).weeklyHolidayPay, null);
+  }
+  assert.equal(calculateWeeklyHolidayPay({ ...base, attended: "no" }).monthlyEstimateWithHoliday, null);
 });
 
 test("퇴직금 계산은 잘못된 날짜를 거부하고 평균임금 산식을 보존한다", () => {
