@@ -10,6 +10,8 @@ export function getBlogIndexCta(category: BlogCategoryId | null) {
 
 export function getBlogCta(article: Pick<BlogArticle, "slug" | "h1">) {
   // Main subject determines the destination; incidental keywords must not win.
+  if (article.slug === "신용카드-소득공제-자녀추가공제-세제개편안") return { title: "귀속연도별 카드공제 조건을 확인하세요", description: "FindTax 계산기 목록은 2027년 카드 소득공제나 자녀별 실제 환급액을 직접 계산하지 않습니다. 위 적용 법령과 국세청 안내를 먼저 확인하세요.", href: "/calculator", calculatorType: "directory" };
+  if (article.slug === "overseas-tax-refund-guide-japan-europe-singapore-thailand-taiwan-australia") return { title: "귀국할 때 한국 면세 범위를 확인하세요", description: "해외 현지 환급액이 아닌 여행자 한 명의 한국 입국 면세 범위를 확인합니다. 한도를 넘거나 조건 확인이 필요한 경우 관세청 공식 예상세액 조회를 이용하세요.", href: "/calculator/travel-customs", calculatorType: "travel_customs" };
   if (/^(2026-세제개편-양도세-1주택자-기본공제-확대|2026-세제개편-고령자-지방이주-양도세-감면|소상공인-카드수수료-환급-조회)$/.test(article.slug)) return { title: "최신 제도와 공식 조회 결과를 확인하세요", description: "위 법령과 공식 운영기관을 먼저 확인하세요. FindTax 계산기 목록은 2027년 장기거주주택 기본공제, 지방이주 감면 또는 가맹점 카드수수료 환급의 실제 자격·금액을 직접 판단하지 않습니다.", href: "/calculator", calculatorType: "directory" };
   if (/^(폐업-후-건강보험료-4대보험-체납-정리-순서|세금-체납-분납-납부기한연장-압류유예-신청방법|자녀-정기금-사전증여-상속세)$/.test(article.slug)) return { title: "제도별 조건과 현재 상태를 확인하세요", description: "위 법령과 공공기관 안내를 먼저 확인하세요. FindTax 계산기 목록은 보험료 정산·분납, 국세 유예 승인 또는 정기금 권리 승계·평가를 직접 판단하지 않습니다.", href: "/calculator", calculatorType: "directory" };
   if (/^(상속세-면제-한도-총정리|자녀-전세자금-증여세|종합부동산세-고지서-이의신청-심사청구)$/.test(article.slug)) return { title: "조건과 증빙부터 확인하세요", description: "위 법령과 국세청 안내를 먼저 확인하세요. FindTax 계산기 목록은 상속공제의 실제 요건, 증여·차용 인정 또는 고지처분 불복을 직접 판단하지 않습니다.", href: "/calculator", calculatorType: "directory" };
