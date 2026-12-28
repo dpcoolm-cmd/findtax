@@ -309,12 +309,64 @@ test("주휴수당: 확인된 고정 일정의 평균 주 15시간 경계, 개�
   assert.equal(calculateWeeklyHolidayPay({ ...base, attended: "no" }).monthlyEstimateWithHoliday, null);
 });
 
-test("퇴직금 계산은 잘못된 날짜를 거부하고 평균임금 산식을 보존한다", () => {
-  assert.equal(calculateSeverancePay({ hireYmd: "2026-02-30", resignYmd: "2026-12-31", lastThreeMonthsSalaryTotal: 9_000_000 }), null);
-  const result = calculateSeverancePay({ hireYmd: "2025-01-01", resignYmd: "2025-12-31", lastThreeMonthsSalaryTotal: 9_000_000 });
-  assert.ok(result);
-  assert.equal(result.serviceDays, 365);
-  assert.equal(result.netAfterTax, result.severanceGross - result.estimatedIncomeTax);
+const severanceBase = {
+  hireYmd: "2025-01-01", lastEmployedYmd: "2026-12-31", employee: "yes", ordinarySeveranceScheme: "yes",
+  continuousServiceWithoutExclusions: "yes", stableWeeklyHours: "yes", averageWeeklyHours: 40,
+  averageWageBasisConfirmed: "yes", threeMonthWagesWon: 9_200_000, excludedAverageDays: 0, excludedAverageWagesWon: 0,
+  annualBonusEligibleWon: 0, annualLeaveEligibleWon: 0, dailyOrdinaryWageWon: 110_000,
+} as const;
+test("퇴직금: 실제 날짜·평균임금·통상임금 하한·세전 금액", () => {
+  const r = calculateSeverancePay(severanceBase);
+  assert.equal(r.status, "eligible");
+  assert.equal(r.calendar?.retirementDate, "2027-01-01");
+  assert.equal(r.calendar?.referenceStartDate, "2026-10-01");
+  assert.equal(r.calendar?.referenceEndDate, "2026-12-31");
+  assert.equal(r.calendar?.serviceDays, 730);
+  assert.equal(r.referencePeriodDays, 92);
+  assert.equal(r.dailyAverageWage, 100_000);
+  assert.equal(r.dailyWageUsed, 110_000);
+  assert.equal(r.severanceGross, 6_600_000);
+  assert.equal("estimatedIncomeTax" in r, false);
+  assert.equal("netAfterTax" in r, false);
+});
+test("퇴직금: 공식 고용노동부 2017 예제 1080일/92일/연간 가산 3/12", () => {
+  const r = calculateSeverancePay({ ...severanceBase, hireYmd: "2014-10-02", lastEmployedYmd: "2017-09-15", threeMonthWagesWon: 7_080_000, annualBonusEligibleWon: 4_000_000, annualLeaveEligibleWon: 300_000, dailyOrdinaryWageWon: 70_000 });
+  assert.equal(r.calendar?.retirementDate, "2017-09-16");
+  assert.equal(r.calendar?.serviceDays, 1080);
+  assert.equal(r.referencePeriodDays, 92);
+  assert.equal(r.wageTotalForAverage, 8_155_000);
+  assert.ok(Math.abs((r.dailyAverageWage ?? 0) - 8_155_000 / 92) < 1e-6);
+  assert.ok(Math.abs((r.severanceGross ?? 0) - (8_155_000 / 92) * 30 * 1080 / 365) < 1e-6);
+});
+test("퇴직금: 달력 1년 경계, 윤일·월말·잘못된 날짜", () => {
+  assert.equal(calculateSeverancePay({ ...severanceBase, hireYmd: "2026-02-30" }).status, "review");
+  assert.equal(calculateSeverancePay({ ...severanceBase, hireYmd: "2027-01-02" }).status, "review");
+  assert.equal(calculateSeverancePay({ ...severanceBase, hireYmd: "2026-10-01" }).severanceGross, 0);
+  assert.equal(calculateSeverancePay({ ...severanceBase, hireYmd: "2026-12-31" }).severanceGross, 0);
+  assert.equal(calculateSeverancePay({ ...severanceBase, lastEmployedYmd: "2025-12-30" }).severanceGross, 0);
+  assert.equal(calculateSeverancePay({ ...severanceBase, lastEmployedYmd: "2025-12-31" }).calendar?.oneYearCompleted, true);
+  assert.equal(calculateSeverancePay({ ...severanceBase, hireYmd: "2024-02-29", lastEmployedYmd: "2025-02-27" }).calendar?.oneYearCompleted, false);
+  assert.equal(calculateSeverancePay({ ...severanceBase, hireYmd: "2024-02-29", lastEmployedYmd: "2025-02-28" }).calendar?.oneYearCompleted, true);
+  const m = calculateSeverancePay({ ...severanceBase, lastEmployedYmd: "2026-12-30" });
+  assert.equal(m.calendar?.referenceStartDate, "2026-09-30");
+  assert.equal(m.calendar?.referenceEndDate, "2026-12-30");
+  const f = calculateSeverancePay({ ...severanceBase, lastEmployedYmd: "2026-05-30" });
+  assert.equal(f.calendar?.retirementDate, "2026-05-31");
+  assert.equal(f.calendar?.referenceStartDate, "2026-02-28");
+});
+test("퇴직금: 확인된 14h 미만·15h 이상, 평균임금 제외일/임금, 불명확한 산정 보류", () => {
+  assert.equal(calculateSeverancePay({ ...severanceBase, averageWeeklyHours: 14.9 }).severanceGross, 0);
+  assert.equal(calculateSeverancePay({ ...severanceBase, averageWeeklyHours: 15 }).severanceGross, 6_600_000);
+  const r = calculateSeverancePay({ ...severanceBase, threeMonthWagesWon: 9_200_000, excludedAverageDays: 10, excludedAverageWagesWon: 1_000_000 });
+  assert.equal(r.referencePeriodDays, 82);
+  assert.equal(r.wageTotalForAverage, 8_200_000);
+  assert.equal(r.dailyAverageWage, 100_000);
+  assert.equal(r.calendar?.serviceDays, 730, "평균임금 제외일은 근속일에서 단순 차감하지 않는다");
+  for (const change of [{ employee: "unknown" }, { ordinarySeveranceScheme: "no" }, { continuousServiceWithoutExclusions: "no" }, { stableWeeklyHours: "no" }, { averageWageBasisConfirmed: "unknown" }, { averageWeeklyHours: undefined }, { dailyOrdinaryWageWon: undefined }, { annualBonusEligibleWon: undefined }, { threeMonthWagesWon: 0 }, { excludedAverageDays: 92 }, { excludedAverageDays: 0, excludedAverageWagesWon: 1 }, { excludedAverageDays: 10, annualBonusEligibleWon: 1000 }, { excludedAverageDays: 10, excludedAverageWagesWon: 9_200_001 }] as const) {
+    const r = calculateSeverancePay({ ...severanceBase, ...change });
+    assert.equal(r.status, "review");
+    assert.equal(r.severanceGross, null);
+  }
 });
 
 test("고매출 무등록 부업은 높은 위험으로 분류한다", () => {
