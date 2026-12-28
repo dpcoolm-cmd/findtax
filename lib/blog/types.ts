@@ -7,6 +7,8 @@ export type BlogSection = {
     rows: string[][];
   };
   checklist?: string[];
+  /** 표·본문에서 바로 여는 외부 링크 버튼(쿠폰 페이지 등). 제휴 링크는 config/affiliate-offers.ts로만 연결한다. */
+  links?: { label: string; href: string; note?: string }[];
 };
 
 export type BlogArticle = {

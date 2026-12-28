@@ -293,6 +293,22 @@ export default async function BlogPostPage({ params }: Props) {
                 </table>
               </div>
             ) : null}
+            {s.links?.length ? (
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {s.links.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-14 flex-col justify-center rounded-lg border border-line-strong bg-surface-muted px-5 py-3 transition-colors hover:bg-white"
+                  >
+                    <span className="text-sm font-bold text-neutral-950">{link.label} →</span>
+                    {link.note ? <span className="mt-0.5 text-xs leading-5 text-neutral-600">{link.note}</span> : null}
+                  </a>
+                ))}
+              </div>
+            ) : null}
             {s.checklist ? (
               <ul className="mt-5 list-disc space-y-3 border-l-2 border-brand-dark pl-7 text-base leading-7 text-neutral-700">
                 {s.checklist.map((item) => <li key={item}>{item}</li>)}

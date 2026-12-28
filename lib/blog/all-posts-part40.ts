@@ -40,7 +40,7 @@ export const BLOG_ARTICLES_PART40: BlogArticle[] = [
       {
         h2: "브랜드별 쿠폰·면세 조건, 확인된 것만 표에 넣었습니다",
         paragraphs: [
-          "아래 쿠폰 할인율은 브랜드 공식 면세 페이지가 아니라 LIVE JAPAN 제휴 쿠폰 페이지에서 2026년 12월 28일에 확인한 값입니다. 제휴 쿠폰은 결제 전에 제시해야 하고, 매장이 먼저 안내하지 않을 수 있습니다. 돈키호테 쿠폰은 기한을 직접 확인하지 못해 표에 확인 필요로 적었습니다. 기한이 확인되지 않은 쿠폰은 여행 직전에 쿠폰 화면에서 다시 보는 것이 전제입니다.",
+          "아래 쿠폰 할인율은 브랜드 공식 면세 페이지가 아니라 LIVE JAPAN 제휴 쿠폰 페이지에서 2026년 12월 28일에 확인한 값입니다. 표 아래 버튼을 누르면 실제 쿠폰 페이지가 열립니다. 이 쿠폰 링크는 정보 안내용이며, 링크를 눌러도 FindTax가 수수료를 받지 않습니다. 제휴 쿠폰은 결제 전에 제시해야 하고, 매장이 먼저 안내하지 않을 수 있습니다. 돈키호테 쿠폰은 스크린샷이 무효라 매장에서 실제 쿠폰 화면을 열어야 하니, 여행 전에 쿠폰 페이지를 북마크해 두세요. 돈키호테 쿠폰 기한은 직접 확인하지 못해 표에 확인 필요로 적었습니다.",
           "몽벨은 공식 안내에서 면세 쇼핑 가능 점포가 있다는 점만 확인했고, 환급사업자와 수수료는 공식 페이지에서 확인하지 못했습니다. 골드윈은 브랜드 공식 면세 조건 페이지를 찾지 못했고, 마츠모토키요시는 공식 쿠폰 페이지를 직접 확보하지 못해 이 표의 확정 조건에서 제외했습니다. 확인 안 된 할인율을 그럴듯하게 채우지 않는 것이 이 허브의 운영 원칙입니다.",
         ],
         table: {
@@ -54,6 +54,28 @@ export const BLOG_ARTICLES_PART40: BlogArticle[] = [
             ["골드윈·마츠모토키요시", "공식 조건 확인 불가로 제외", "확인 후 갱신 예정", "2차 요약 할인율은 확정 정보로 쓰지 않음"],
           ],
         },
+        links: [
+          {
+            label: "돈키호테 쿠폰 열기 (최대 5%·7% 할인)",
+            href: "https://livejapan.com/ja/article-a0006107/",
+            note: "LIVE JAPAN 제휴 쿠폰. 스크린샷 무효, 매장에서 실제 화면 제시. 기한은 페이지에서 확인",
+          },
+          {
+            label: "빅카메라 쿠폰 열기 (최대 7% 할인)",
+            href: "https://livejapan.com/public/operation/coupon/biccamera/ja.html",
+            note: "LIVE JAPAN 제휴 쿠폰. 2027-04-30까지, 바코드 저장 후 계산 전 제시",
+          },
+          {
+            label: "JINS 면세 가능 점포 찾기",
+            href: "https://store-jp.jins.com/b/jins/monoarea/service_cond_05/",
+            note: "공식 쿠폰은 확인 불가. 면세점포 목록에서 갈 점포부터 확인",
+          },
+          {
+            label: "몽벨 공식 안내 확인하기",
+            href: "https://www.montbell.com/jp/de/customer-service/faq",
+            note: "공식 쿠폰은 확인 불가. 면세 가능 점포·수수료는 점포에서 확인",
+          },
+        ],
       },
       {
         h2: "출국 당일 순서, 짐 부치기 전에 세관 확인부터 하세요",
@@ -105,12 +127,16 @@ export const BLOG_ARTICLES_PART40: BlogArticle[] = [
       "일본 쇼핑에서 돈을 아끼는 순서는 쿠폰 할인율을 외우는 것보다, 동일 점포 하루 세전 5,000엔, 구매 후 90일 이내 세관 확인, 짐 부치기 전 확인, 한국 입국 미화 800달러 한도를 지키는 것입니다. 돈키호테·빅카메라 제휴 쿠폰과 JINS·몽벨 면세 조건은 2026년 12월 28일 확인 기준이며, 확인 안 된 브랜드 조건은 확정 정보로 적지 않았습니다. 여행 전에 관세 계산기로 구매액을 먼저 넣어 보고, 쿠폰 기한과 환급 수수료는 결제 직전에 다시 확인하세요.",
     datePublished: checkedAt,
     dateModified: checkedAt,
+    revisionNote: "쿠폰 표 아래에 실제 쿠폰 페이지 버튼을 연결했습니다(2026-12-28).",
     sources: [
       { title: "일본 관광청(MLIT) 여행자 면세 환급 안내", url: "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00021.html", checkedAt },
       { title: "일본 세관(Japan Customs) 면세 환급 안내", url: "https://www.customs.go.jp/kaigairyoko/taxrefund/jpn.htm", checkedAt },
       { title: "일본 관광청 면세점 FAQ 수수료 안내", url: "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00024.html", checkedAt },
       { title: "돈키호테 공식 면세 안내", url: "https://www.donki.com/service/tax_free/jp/tax_free.php", checkedAt },
       { title: "빅카메라 공식 면세 안내", url: "https://www.biccamera.com/bc/c/super/okaimono/oshiharai/taxfree/", checkedAt },
+      { title: "LIVE JAPAN 돈키호테 제휴 쿠폰 페이지", url: "https://livejapan.com/ja/article-a0006107/", checkedAt },
+      { title: "LIVE JAPAN 빅카메라 제휴 쿠폰 페이지", url: "https://livejapan.com/public/operation/coupon/biccamera/ja.html", checkedAt },
+      { title: "JINS 면세 가능 점포 목록", url: "https://store-jp.jins.com/b/jins/monoarea/service_cond_05/", checkedAt },
       { title: "대한민국 관세청 여행자 휴대품 통관 안내", url: "https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=829&mi=2838", checkedAt },
     ],
   },
