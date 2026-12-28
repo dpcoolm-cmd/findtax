@@ -8,6 +8,7 @@ import { hasSourceReferences } from "../lib/blog/source-references.ts";
 import { getBlogCta, getBlogIndexCta } from "../lib/blog/cta.ts";
 import { RECOVERED_2026_12_P4 } from "../lib/blog/recovered-2026-12-p4.ts";
 import { RECOVERED_2026_12_P5 } from "../lib/blog/recovered-2026-12-p5.ts";
+import { RECOVERED_2026_12_P6 } from "../lib/blog/recovered-2026-12-p6.ts";
 import { RECOVERED_2026_12_P3 } from "../lib/blog/recovered-2026-12-p3.ts";
 import { RECOVERED_2026_12_P2 } from "../lib/blog/recovered-2026-12-p2.ts";
 import { RECOVERED_2026_12_P1 } from "../lib/blog/recovered-2026-12-p1.ts";
@@ -233,7 +234,7 @@ test("restored priority URLs retain unique original slugs, dates, sources and sa
   assert.equal(getBlogCta(RECOVERED_2026_12[0]).href, "/calculator");
   assert.equal(getBlogCta(RECOVERED_2026_12[1]).href, "/calculator/연말정산");
   const catalog = readFileSync(new URL("../lib/blog/posts.ts", import.meta.url), "utf8");
-  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+RECOVERED_2026_12_P3,\s+RECOVERED_2026_12_P4,\s+RECOVERED_2026_12_P5,\s+\];/);
+  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+RECOVERED_2026_12_P3,\s+RECOVERED_2026_12_P4,\s+RECOVERED_2026_12_P5,\s+RECOVERED_2026_12_P6,\s+\];/);
 });
 
 test("P1 restores five original year-end guides with limited and accurate directory CTA", () => {
@@ -306,6 +307,18 @@ test("P5 restores three original inheritance and tax-objection guides with scope
   const expected = [["상속세-면제-한도-총정리", "2026-10-10"], ["자녀-전세자금-증여세", "2026-10-10"], ["종합부동산세-고지서-이의신청-심사청구", "2026-10-03"]];
   assert.deepEqual(RECOVERED_2026_12_P5.map(a => [a.slug, a.datePublished]), expected);
   for (const a of RECOVERED_2026_12_P5) {
+    assert.ok(hasSourceReferences(a)); assert.equal(a.dateModified, "2026-12-28");
+    assert.deepEqual(mergeBlogExtra(a).sections, a.sections);
+    assert.equal(getBlogCta(a).href, "/calculator"); assert.match(getBlogCta(a).description, /직접 판단하지 않습니다/);
+    for (const s of a.sections) for (const row of s.table?.rows ?? []) assert.equal(row.length, s.table?.headers.length);
+  }
+});
+
+
+test("P6 restores three original insurance, tax arrears and inherited-right guides with scoped CTA", () => {
+  const expected = [["폐업-후-건강보험료-4대보험-체납-정리-순서", "2026-10-05"], ["세금-체납-분납-납부기한연장-압류유예-신청방법", "2026-09-28"], ["자녀-정기금-사전증여-상속세", "2026-11-20"]];
+  assert.deepEqual(RECOVERED_2026_12_P6.map(a => [a.slug, a.datePublished]), expected);
+  for (const a of RECOVERED_2026_12_P6) {
     assert.ok(hasSourceReferences(a)); assert.equal(a.dateModified, "2026-12-28");
     assert.deepEqual(mergeBlogExtra(a).sections, a.sections);
     assert.equal(getBlogCta(a).href, "/calculator"); assert.match(getBlogCta(a).description, /직접 판단하지 않습니다/);
