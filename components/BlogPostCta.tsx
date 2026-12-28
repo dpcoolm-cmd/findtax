@@ -33,6 +33,15 @@ function trackBlogCta(input: {
   });
 }
 
+/** Compact article-specific link preserves the existing calculator CTA event contract. */
+export function BlogCalculatorLink({ slug, href, calculatorType, placement, children, className }: Pick<BlogPostCtaProps, "slug" | "href" | "calculatorType"> & { placement: "intro" | "article_end"; children: string; className: string }) {
+  return (
+    <Link href={href} className={className} onClick={() => trackBlogCta({ slug, href, calculatorType, target: "calculator", placement })}>
+      {children}
+    </Link>
+  );
+}
+
 export function BlogPostCta({
   slug,
   title,

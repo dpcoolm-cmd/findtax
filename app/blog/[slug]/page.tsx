@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BlogPostCta } from "@/components/BlogPostCta";
+import { BlogCalculatorLink, BlogPostCta } from "@/components/BlogPostCta";
 import { SiteAdMid } from "@/components/SiteAdZones";
 import { AffiliateDisclosure, AffiliateOfferCard } from "@/components/monetization/AffiliateOfferCard";
 import { getAffiliateOfferForArticle } from "@/config/affiliate-offers";
@@ -80,6 +80,7 @@ export default async function BlogPostPage({ params }: Props) {
   const url = absoluteUrl(`/blog/${slug}`);
   const base = getBaseUrl();
   const cta = getBlogCta(article);
+  const isJapanCouponHub = article.slug === "일본-쇼핑-쿠폰-면세-환급-허브";
   const affiliateOffer = getAffiliateOfferForArticle(article, { noApprovedPartners: await hasNoApprovedPartners() });
   const category = resolveBlogCategory(article);
   // 같은 카테고리의 색인 대상 글로 내부링크를 이어 크롤·색인 신호를 모은다.
@@ -170,7 +171,7 @@ export default async function BlogPostPage({ params }: Props) {
       <JsonLd data={breadcrumbJsonLd} />
       {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       <div className="bg-white">
-      <article className="mx-auto max-w-[820px] px-4 py-12 sm:px-6 sm:py-16">
+      <article className={isJapanCouponHub ? "mx-auto max-w-[900px] px-4 py-5 sm:px-6 sm:py-8" : "mx-auto max-w-[820px] px-4 py-12 sm:px-6 sm:py-16"}>
         <nav className="text-sm text-neutral-600">
           <Link href="/" className="hover:text-brand">
             홈
@@ -203,14 +204,14 @@ export default async function BlogPostPage({ params }: Props) {
             FindTax 편집팀
           </Link>
         </p>
-        <div className="mt-4 border-l-2 border-brand-dark pl-4 text-sm leading-6 text-neutral-600">
+        {!isJapanCouponHub ? <div className="mt-4 border-l-2 border-brand-dark pl-4 text-sm leading-6 text-neutral-600">
           <p>작성·편집: FindTax 편집팀</p>
           <p>
             출처 표시는 참고한 자료를 안내하며, 모든 내용의 최신성이나 세무사의 개별 검수를 보증하지 않습니다.
           </p>
-        </div>
+        </div> : null}
         {affiliateOffer ? <AffiliateDisclosure offer={affiliateOffer} /> : null}
-        {article.revisionNote ? (
+        {article.revisionNote && !isJapanCouponHub ? (
           <p className="mt-3 text-sm leading-6 text-neutral-600">이번 수정: {article.revisionNote}</p>
         ) : null}
         {article.originalSource ? (
@@ -221,9 +222,32 @@ export default async function BlogPostPage({ params }: Props) {
             </a>
           </p>
         ) : null}
-        <p className="mt-8 text-lg leading-relaxed text-neutral-800">
+        <p className={isJapanCouponHub ? "mt-4 text-base leading-7 text-neutral-800" : "mt-8 text-lg leading-relaxed text-neutral-800"}>
           {article.intro}
         </p>
+        {isJapanCouponHub ? (
+          <>
+            <nav aria-label="일본 쇼핑 빠른 메뉴" className="mt-5 grid grid-cols-2 gap-3">
+              <a href="#section-1" className="flex min-h-12 items-center justify-center rounded-lg bg-brand px-3 py-3 text-center text-sm font-black text-brand-dark focus-visible:outline focus-visible:outline-2">쿠폰 바로 열기 ↓</a>
+              <BlogCalculatorLink slug={article.slug} href={cta.href} calculatorType={cta.calculatorType} placement="intro" className="flex min-h-12 items-center justify-center rounded-lg border border-line-strong bg-white px-3 py-3 text-center text-sm font-black text-ink focus-visible:outline focus-visible:outline-2">실구매가 계산 →</BlogCalculatorLink>
+            </nav>
+            <p className="mt-2 text-xs leading-5 text-neutral-600">계산기에서 ‘일본 쇼핑 실구매가’ 탭을 선택하세요.</p>
+            <section id="section-1" className="mt-7 scroll-mt-32" aria-label="브랜드 쿠폰">
+              <h2 className="text-2xl font-bold leading-snug text-ink">{article.sections[0].h2}</h2>
+              {article.sections[0].paragraphs.map((p) => <p key={p} className="mt-2 text-sm leading-6 text-ink-muted">{p}</p>)}
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {article.sections[0].links?.map((link, i) => (
+                  <div key={link.href} className="flex flex-col rounded-xl border border-line bg-white p-4 shadow-sm">
+                    <p className="text-xs font-bold text-neutral-500">{String(i + 1).padStart(2, "0")} · 공개 쿠폰</p>
+                    <h3 className="mt-1 text-xl font-black leading-snug text-ink">{link.label}</h3>
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" className="mt-3 flex min-h-12 items-center justify-center rounded-lg border border-line-strong bg-surface-muted px-4 py-3 text-center text-sm font-bold text-ink hover:bg-white focus-visible:outline focus-visible:outline-2" aria-label={link.label + " 쿠폰 화면 열기"}>쿠폰 화면 열기 ↗</a>
+                    <p className="mt-3 flex-1 text-sm leading-6 text-neutral-700">{link.note}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
+        ) : null}
         <figure className="mt-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -240,14 +264,14 @@ export default async function BlogPostPage({ params }: Props) {
             </figcaption>
           ) : null}
         </figure>
-        <BlogPostCta
+        {!isJapanCouponHub ? <BlogPostCta
           slug={article.slug}
           title={cta.title}
           description={cta.description}
           href={cta.href}
           calculatorType={cta.calculatorType}
           placement="intro"
-        />
+        /> : null}
         {!hasSourceReferences(article) ? (
           <aside className="mt-5 border-l-4 border-amber-600 bg-amber-50 p-4 text-sm leading-7 text-ink">
             보관된 이전 글입니다. 출처 보완이 필요하므로 이 글만으로 신고나 거래를 결정하지 마세요.
@@ -268,7 +292,7 @@ export default async function BlogPostPage({ params }: Props) {
           </ol>
         </nav>
 
-        {article.sections.map((s, index) => (
+        {article.sections.map((s, index) => (isJapanCouponHub && index === 0 ? null :
           <section key={s.h2} id={`section-${index + 1}`} className="mt-10 scroll-mt-32">
             <h2 className="text-2xl font-bold leading-snug text-ink">{s.h2}</h2>
             {s.paragraphs.map((p, i) => (
@@ -404,14 +428,20 @@ export default async function BlogPostPage({ params }: Props) {
           </Link>
         </nav>
 
-        <BlogPostCta
+        {isJapanCouponHub ? (
+          <div className="mt-8 rounded-xl border border-line-strong bg-surface-muted p-5">
+            <h2 className="text-xl font-black text-ink">쇼핑 예산을 다시 확인하세요</h2>
+            <p className="mt-2 text-sm leading-6 text-ink-muted">쿠폰 적용 후 일본 실구매가와 한국 입국 면세 범위를 따로 확인하세요.</p>
+            <BlogCalculatorLink slug={article.slug} href={cta.href} calculatorType={cta.calculatorType} placement="article_end" className="mt-3 inline-flex min-h-12 items-center justify-center rounded-lg bg-brand px-4 py-3 text-sm font-bold text-brand-dark">실구매가·면세 계산 →</BlogCalculatorLink>
+          </div>
+        ) : <BlogPostCta
           slug={article.slug}
           title={cta.title}
           description={cta.description}
           href={cta.href}
           calculatorType={cta.calculatorType}
           {...(cta.calculatorType === "retirement_income" ? { secondaryHref: "/calculator/연말정산", secondaryLabel: "연금·IRP 절세 확인" } : {})}
-        />
+        />}
         {affiliateOffer ? <AffiliateOfferCard offer={affiliateOffer} /> : null}
       </article>
       </div>

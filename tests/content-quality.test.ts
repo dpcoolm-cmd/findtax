@@ -381,3 +381,21 @@ test("enacted long-hold deduction distinguishes 2028 and 2029 with qualified CTA
   assert.equal(getBlogCta(article).href, "/calculator");
   assert.match(getBlogCta(article).description, /직접 계산하지 않습니다/);
 });
+
+test("Japan coupon hub preserves original URL and nine direct, verified coupon links without duplicate table", async () => {
+  const { BLOG_ARTICLES_PART40 } = await import("../lib/blog/all-posts-part40.ts");
+  const [article] = BLOG_ARTICLES_PART40;
+  assert.equal(article.slug, "일본-쇼핑-쿠폰-면세-환급-허브");
+  assert.equal(article.datePublished, "2026-12-28");
+  assert.equal(article.category, "travel");
+  assert.equal(article.sections[0].links?.length, 9);
+  assert.equal(new Set(article.sections[0].links?.map(l => l.href)).size, 9);
+  assert.equal(article.sections[0].links?.[0].href, "https://livejapan.com/public/operation/coupon/donki/ko.html");
+  assert.equal(article.sections[0].links?.[1].href, "https://en.matsumotokiyoshi.net/coupon");
+  assert.ok(!article.sections.some(s => s.table));
+  assert.match(JSON.stringify(article), /공용.*합산/);
+  assert.match(JSON.stringify(article), /10,450엔/);
+  assert.match(JSON.stringify(article), /950엔/);
+  assert.match(JSON.stringify(article), /9,500엔/);
+  assert.equal(getBlogCta(article).href, "/calculator/travel-customs");
+});

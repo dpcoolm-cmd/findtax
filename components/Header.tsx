@@ -46,6 +46,8 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const calculatorCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pathname = usePathname();
+  const couponHubPath = "/blog/일본-쇼핑-쿠폰-면세-환급-허브";
+  const isJapanCouponHub = pathname === couponHubPath || pathname === encodeURI(couponHubPath);
   const calculatorActive = pathname === "/calculator" || pathname.startsWith("/calculator/");
 
   const openCalculatorMenu = () => {
@@ -93,7 +95,7 @@ export function Header() {
       }`}
     >
       <div className="flex h-8 items-center justify-center bg-primary px-3 text-center">
-        <a
+        {isJapanCouponHub ? <Link href="/calculator/travel-customs" className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline">일본 쇼핑·한국 입국 면세 계산 →</Link> : <a
           href="https://home-atoz.kr/moving-cost?utm_source=findtax&utm_medium=referral&utm_campaign=housing_tools_20261101&utm_content=top_banner"
           target="_blank"
           rel="noopener noreferrer"
@@ -109,7 +111,7 @@ export function Header() {
           <span className="sm:hidden">이사 예정이라면? 비용 먼저 계산 →</span>
           <span className="hidden sm:inline">집을 옮길 예정이라면? 예상 이사비용 먼저 확인 → Home AtoZ</span>
           <ArrowUpRight size={13} aria-hidden />
-        </a>
+        </a>}
       </div>
       <div className="app-shell-frame flex h-[72px] items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5" aria-label="FindTax 홈">
