@@ -10,6 +10,7 @@ export function getBlogIndexCta(category: BlogCategoryId | null) {
 
 export function getBlogCta(article: Pick<BlogArticle, "slug" | "h1">) {
   // Main subject determines the destination; incidental keywords must not win.
+  if (/^(노란우산공제-소득공제-한도-확대-2026|미국ETF-직접투자-국내상장ETF-세금비교|배당-2천만원-금융소득종합과세-건강보험료)$/.test(article.slug)) return { title: "세금과 실제 고지 조건을 구분하세요", description: "위 법령과 운영기관 안내에서 실제 적용 조건을 확인하세요. FindTax 계산기 목록은 노란우산·ETF·ISA·금융소득 분리과세 및 건강보험 보수 외 소득을 직접 계산하지 않습니다.", href: "/calculator", calculatorType: "directory" };
   if (article.slug === "기부금-세액공제-한도-이월공제-총정리") return { title: "기부금은 영수증 유형부터 확인하세요", description: "기부금 공제액과 전체 연말정산 환급액은 위 국세청 기준을 확인하세요. FindTax 계산기 목록은 해당 금액을 직접 계산하지 않습니다.", href: "/calculator", calculatorType: "directory" };
   if (/^(퇴직금-계산-방법-지급-기한|주휴수당-지급-조건)$/.test(article.slug)) return { title: "정확한 노동급여는 공식 기준을 확인하세요", description: "위 고용노동부 자료에서 적용 요건과 공식 산정 방법을 확인하세요. FindTax 계산기 목록은 모든 법정 조건을 반영한 노동급여 확정 도구가 아닙니다.", href: "/calculator", calculatorType: "directory" };
   if (/^(2026-dual-income-child-deduction-allocation|2026-child-tax-credit-card-academy|연말정산-카드공제-체크카드-전환-계산|월세-세액공제-계약서-전입신고-이체내역|이직-중도퇴사-연말정산-원천징수영수증)$/.test(article.slug)) return { title: "연말정산 항목을 나눠 확인하세요", description: "이 글의 자녀·카드·월세·급여 합산 공제는 계산 예시와 국세청 안내를 확인하세요. FindTax 계산기 목록은 해당 공제와 전체 연말정산 환급액을 직접 계산하지 않습니다.", href: "/calculator", calculatorType: "directory" };
