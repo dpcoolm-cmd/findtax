@@ -6,6 +6,7 @@ import { BLOG_ARTICLES_PART1 } from "../lib/blog/all-posts-part1.ts";
 import { mergeBlogExtra } from "../lib/blog/extra-body.ts";
 import { hasSourceReferences } from "../lib/blog/source-references.ts";
 import { getBlogCta, getBlogIndexCta } from "../lib/blog/cta.ts";
+import { RECOVERED_2026_12_P4 } from "../lib/blog/recovered-2026-12-p4.ts";
 import { RECOVERED_2026_12_P3 } from "../lib/blog/recovered-2026-12-p3.ts";
 import { RECOVERED_2026_12_P2 } from "../lib/blog/recovered-2026-12-p2.ts";
 import { RECOVERED_2026_12_P1 } from "../lib/blog/recovered-2026-12-p1.ts";
@@ -231,7 +232,7 @@ test("restored priority URLs retain unique original slugs, dates, sources and sa
   assert.equal(getBlogCta(RECOVERED_2026_12[0]).href, "/calculator");
   assert.equal(getBlogCta(RECOVERED_2026_12[1]).href, "/calculator/연말정산");
   const catalog = readFileSync(new URL("../lib/blog/posts.ts", import.meta.url), "utf8");
-  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+RECOVERED_2026_12_P3,\s+\];/);
+  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+RECOVERED_2026_12_P3,\s+RECOVERED_2026_12_P4,\s+\];/);
 });
 
 test("P1 restores five original year-end guides with limited and accurate directory CTA", () => {
@@ -282,4 +283,19 @@ test("P3 restores three original finance guides with accurate CTA limits and ori
     assert.match(getBlogCta(article).description, /직접 계산하지 않습니다/);
     for (const section of article.sections) for (const row of section.table?.rows ?? []) assert.equal(row.length, section.table?.headers.length);
   }
+});
+
+
+test("P4 restores three original property and marriage guides without unsupported calculator claims", () => {
+  const expected = [["양도세-필요경비-인정-항목", "2026-10-14"], ["일시적-2주택-비과세-기한", "2026-10-07"], ["결혼자금-증여-1억-공제-조건", "2026-10-07"]];
+  assert.deepEqual(RECOVERED_2026_12_P4.map(a => [a.slug, a.datePublished]), expected);
+  for (const article of RECOVERED_2026_12_P4) {
+    assert.ok(hasSourceReferences(article)); assert.equal(article.dateModified, "2026-12-28");
+    assert.deepEqual(mergeBlogExtra(article).sections, article.sections);
+    for (const section of article.sections) for (const row of section.table?.rows ?? []) assert.equal(row.length, section.table?.headers.length);
+  }
+  assert.equal(getBlogCta(RECOVERED_2026_12_P4[0]).href, "/calculator/양도세");
+  assert.match(getBlogCta(RECOVERED_2026_12_P4[0]).description, /판단하지 않으므로/);
+  for (const article of RECOVERED_2026_12_P4.slice(1)) { assert.equal(getBlogCta(article).href, "/calculator"); assert.match(getBlogCta(article).description, /직접 판단하지 않습니다/); }
+  assert.match(RECOVERED_2026_12_P4[1].intro, /2년 이내/);
 });
