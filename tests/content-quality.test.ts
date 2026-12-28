@@ -10,6 +10,7 @@ import { RECOVERED_2026_12_P4 } from "../lib/blog/recovered-2026-12-p4.ts";
 import { RECOVERED_2026_12_P5 } from "../lib/blog/recovered-2026-12-p5.ts";
 import { RECOVERED_2026_12_P6 } from "../lib/blog/recovered-2026-12-p6.ts";
 import { RECOVERED_2026_12_P7 } from "../lib/blog/recovered-2026-12-p7.ts";
+import { RECOVERED_2026_12_P8 } from "../lib/blog/recovered-2026-12-p8.ts";
 import { RECOVERED_2026_12_P3 } from "../lib/blog/recovered-2026-12-p3.ts";
 import { RECOVERED_2026_12_P2 } from "../lib/blog/recovered-2026-12-p2.ts";
 import { RECOVERED_2026_12_P1 } from "../lib/blog/recovered-2026-12-p1.ts";
@@ -235,7 +236,7 @@ test("restored priority URLs retain unique original slugs, dates, sources and sa
   assert.equal(getBlogCta(RECOVERED_2026_12[0]).href, "/calculator");
   assert.equal(getBlogCta(RECOVERED_2026_12[1]).href, "/calculator/연말정산");
   const catalog = readFileSync(new URL("../lib/blog/posts.ts", import.meta.url), "utf8");
-  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+RECOVERED_2026_12_P3,\s+RECOVERED_2026_12_P4,\s+RECOVERED_2026_12_P5,\s+RECOVERED_2026_12_P6,\s+RECOVERED_2026_12_P7,\s+\];/);
+  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+RECOVERED_2026_12_P3,\s+RECOVERED_2026_12_P4,\s+RECOVERED_2026_12_P5,\s+RECOVERED_2026_12_P6,\s+RECOVERED_2026_12_P7,\s+RECOVERED_2026_12_P8,\s+\];/);
 });
 
 test("P1 restores five original year-end guides with limited and accurate directory CTA", () => {
@@ -341,4 +342,23 @@ test("P7 restores three original enacted 2027 property and historical merchant r
   assert.match(RECOVERED_2026_12_P7[1].intro, /아직 시행 전/);
   assert.match(RECOVERED_2026_12_P7[1].intro, /60세 이상/);
   assert.match(RECOVERED_2026_12_P7[2].intro, /2026년/);
+});
+
+
+test("P8 restores the original cross-border tax refund and enacted card deduction guides with respective limited CTAs", () => {
+  const expected = [["overseas-tax-refund-guide-japan-europe-singapore-thailand-taiwan-australia", "2026-10-27"], ["신용카드-소득공제-자녀추가공제-세제개편안", "2026-09-30"]];
+  assert.deepEqual(RECOVERED_2026_12_P8.map(a => [a.slug, a.datePublished]), expected);
+  for (const a of RECOVERED_2026_12_P8) {
+    assert.ok(hasSourceReferences(a)); assert.equal(a.dateModified, "2026-12-28");
+    assert.deepEqual(mergeBlogExtra(a).sections, a.sections);
+    for (const s of a.sections) for (const row of s.table?.rows ?? []) assert.equal(row.length, s.table?.headers.length);
+  }
+  assert.equal(resolveBlogCategory(RECOVERED_2026_12_P8[0]).id, "travel");
+  const travel = getBlogCta(RECOVERED_2026_12_P8[0]);
+  assert.equal(travel.href, "/calculator/travel-customs");
+  assert.match(travel.description, /해외 현지 환급액이 아닌/);
+  assert.match(travel.description, /관세청 공식 예상세액 조회/);
+  assert.equal(resolveBlogCategory(RECOVERED_2026_12_P8[1]).id, "year_end");
+  const card = getBlogCta(RECOVERED_2026_12_P8[1]);
+  assert.equal(card.href, "/calculator"); assert.match(card.description, /직접 계산하지 않습니다/);
 });
