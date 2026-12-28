@@ -6,6 +6,7 @@ import { BLOG_ARTICLES_PART1 } from "../lib/blog/all-posts-part1.ts";
 import { mergeBlogExtra } from "../lib/blog/extra-body.ts";
 import { hasSourceReferences } from "../lib/blog/source-references.ts";
 import { getBlogCta, getBlogIndexCta } from "../lib/blog/cta.ts";
+import { RECOVERED_2026_12_P3 } from "../lib/blog/recovered-2026-12-p3.ts";
 import { RECOVERED_2026_12_P2 } from "../lib/blog/recovered-2026-12-p2.ts";
 import { RECOVERED_2026_12_P1 } from "../lib/blog/recovered-2026-12-p1.ts";
 import { RECOVERED_2026_12 } from "../lib/blog/recovered-2026-12.ts";
@@ -230,7 +231,7 @@ test("restored priority URLs retain unique original slugs, dates, sources and sa
   assert.equal(getBlogCta(RECOVERED_2026_12[0]).href, "/calculator");
   assert.equal(getBlogCta(RECOVERED_2026_12[1]).href, "/calculator/연말정산");
   const catalog = readFileSync(new URL("../lib/blog/posts.ts", import.meta.url), "utf8");
-  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+\];/);
+  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+RECOVERED_2026_12_P2,\s+RECOVERED_2026_12_P3,\s+\];/);
 });
 
 test("P1 restores five original year-end guides with limited and accurate directory CTA", () => {
@@ -266,4 +267,19 @@ test("P2 preserves exact original slugs, dates, source references and qualified 
   }
   assert.match(getBlogCta(RECOVERED_2026_12_P2[0]).description, /직접 계산하지 않습니다/);
   for (const article of RECOVERED_2026_12_P2.slice(1)) assert.match(getBlogCta(article).description, /확정 도구가 아닙니다/);
+});
+
+
+test("P3 restores three original finance guides with accurate CTA limits and original dates", () => {
+  const expected = ["노란우산공제-소득공제-한도-확대-2026", "미국ETF-직접투자-국내상장ETF-세금비교", "배당-2천만원-금융소득종합과세-건강보험료"];
+  assert.deepEqual(RECOVERED_2026_12_P3.map(a => a.slug), expected);
+  for (const article of RECOVERED_2026_12_P3) {
+    assert.ok(hasSourceReferences(article));
+    assert.equal(article.datePublished, "2026-09-30");
+    assert.equal(article.dateModified, "2026-12-28");
+    assert.deepEqual(mergeBlogExtra(article).sections, article.sections);
+    assert.equal(getBlogCta(article).href, "/calculator");
+    assert.match(getBlogCta(article).description, /직접 계산하지 않습니다/);
+    for (const section of article.sections) for (const row of section.table?.rows ?? []) assert.equal(row.length, section.table?.headers.length);
+  }
 });
