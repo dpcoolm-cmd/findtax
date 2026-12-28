@@ -30,6 +30,7 @@ import { BLOG_ARTICLES_PART39 } from "@/lib/blog/all-posts-part39";
 import { BLOG_ARTICLES_SPONSORED } from "@/lib/blog/all-posts-sponsored";
 import { RECOVERED_2026_12_P4 } from "@/lib/blog/recovered-2026-12-p4";
 import { RECOVERED_2026_12_P5 } from "@/lib/blog/recovered-2026-12-p5";
+import { RECOVERED_2026_12_P6 } from "@/lib/blog/recovered-2026-12-p6";
 import { RECOVERED_2026_12_P3 } from "@/lib/blog/recovered-2026-12-p3";
 import { RECOVERED_2026_12_P2 } from "@/lib/blog/recovered-2026-12-p2";
 import { RECOVERED_2026_12_P1 } from "@/lib/blog/recovered-2026-12-p1";
@@ -85,6 +86,7 @@ const ALL_PARTS: BlogArticle[][] = [
   RECOVERED_2026_12_P3,
   RECOVERED_2026_12_P4,
   RECOVERED_2026_12_P5,
+  RECOVERED_2026_12_P6,
 ];
 
 function dedupeBySlug(articles: BlogArticle[]): BlogArticle[] {
