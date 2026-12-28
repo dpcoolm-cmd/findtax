@@ -35,6 +35,7 @@ export function SeverancePayCalculator() {
   const [stableHours, setStableHours] = useState<SeveranceConfirmation>("unknown");
   const [hours, setHours] = useState("");
   const [basis, setBasis] = useState<SeveranceConfirmation>("unknown");
+  const [priorBonusBasis, setPriorBonusBasis] = useState<SeveranceConfirmation>("unknown");
   const [sum3, setSum3] = useState("");
   const [excludedDays, setExcludedDays] = useState("");
   const [excludedWages, setExcludedWages] = useState("");
@@ -49,11 +50,11 @@ export function SeverancePayCalculator() {
       hireYmd: hire, lastEmployedYmd: last,
       employee, ordinarySeveranceScheme: scheme, continuousServiceWithoutExclusions: continuous, stableWeeklyHours: stableHours,
       averageWeeklyHours: h.ok ? h.value : hours.trim() === "0" ? 0 : undefined,
-      averageWageBasisConfirmed: basis, threeMonthWagesWon: moneyValue(sum3),
+      averageWageBasisConfirmed: basis, priorBonusBasisConfirmed: priorBonusBasis, threeMonthWagesWon: moneyValue(sum3),
       excludedAverageDays: moneyValue(excludedDays), excludedAverageWagesWon: moneyValue(excludedWages),
       annualBonusEligibleWon: moneyValue(bonus), annualLeaveEligibleWon: moneyValue(annual), dailyOrdinaryWageWon: moneyValue(ordinary),
     });
-  }, [hire,last,employee,scheme,continuous,stableHours,hours,basis,sum3,excludedDays,excludedWages,bonus,annual,ordinary]);
+  }, [hire,last,employee,scheme,continuous,stableHours,hours,basis,priorBonusBasis,sum3,excludedDays,excludedWages,bonus,annual,ordinary]);
   const summary = data.status === "eligible" && data.calendar && data.severanceGross !== null ? `근속 ${data.calendar.serviceDays}일, 세전 퇴직금 참고 ${won(data.severanceGross)}` : null;
 
   return (
@@ -76,12 +77,13 @@ export function SeverancePayCalculator() {
       <label className="block text-sm font-medium text-neutral-800">4주 평균 주 소정근로시간 (시간/주)
         <input inputMode="decimal" className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-2.5" value={hours} onChange={e => setHours(e.target.value)} placeholder="예: 40" /></label>
       <p className="text-xs text-neutral-500">실제 초과근로시간이 아닌 약정된 소정근로시간 기준입니다.</p>
-      <Confirmation label="임금·제외기간·연간 가산액·통상일급을 확인했나요?" value={basis} onChange={setBasis} yes="예, 아래 금액·일수 확인" no="아니오, 산정 기준 확인 필요" hint="급여명세서와 공식 고용노동부 기준에 맞춰 각각 입력하세요. 확인되지 않은 금액은 0으로 두지 않습니다." />
+      <Confirmation label="임금·제외기간·연간 가산액·통상일급을 확인했고 특수 산정·조정 대상이 아닌가요?" value={basis} onChange={setBasis} yes="예, 아래 금액·일수 확인" no="아니오, 산정 기준 확인 필요" hint="급여명세서와 공식 고용노동부 기준에 맞춰 각각 입력하세요. 산재 등 평균임금 특수 산정·조정이 필요한 경우 아니오를 선택하세요. 확인되지 않은 금액은 0으로 두지 않습니다." />
+      <Confirmation label="퇴직일 이전 12개월 상여금 산입 기준과 제외·조정 여부를 확인했나요?" value={priorBonusBasis} onChange={setPriorBonusBasis} yes="예, 확인했고 별도 제외·조정 없음" no="아니오, 특수 산정·조정 또는 미확인" hint="직전 3개월 밖의 기간도 확인합니다. 반영 대상 상여가 없다고 확인했으면 예를 선택하고 상여금을 0으로 입력하세요." />
       <Amount label="직전 산정기간 세전 임금 합계 (원)" value={sum3} onChange={setSum3} hint="위 기간에 귀속되는 기본급 및 임금성 수당 합계입니다. 법정 제외기간 임금도 포함한 총액을 적고 아래에서 따로 차감합니다. 연간 상여·연차수당 가산 항목은 중복 산입하지 마세요." />
       <div className="grid gap-4 sm:grid-cols-2">
         <Amount label="평균임금 산정 제외일수 (일)" value={excludedDays} onChange={setExcludedDays} hint="시행령상 제외에 해당하는 기간 중 위 산정기간에 겹치는 달력일수만 입력하세요. 중복일은 한 번만 셉니다." />
         <Amount label="위 제외기간에 지급된 임금 (원)" value={excludedWages} onChange={setExcludedWages} hint="위 세전 임금 합계에 포함된 금액만 적으세요. 제외기간이 없으면 둘 다 0입니다." />
-        <Amount label="반영 대상 연간 상여금 총액 (원)" value={bonus} onChange={setBonus} hint="평균임금 산입 대상임을 확인한 연간 상여금만 입력합니다. 이 계산기는 3/12를 반영합니다." />
+        <Amount label="퇴직일 이전 12개월 지급 상여금 중 반영 대상 총액 (원)" value={bonus} onChange={setBonus} hint="퇴직일 이전 12개월 동안 지급된 상여금 중 평균임금 산입 대상임을 확인한 금액만 입력합니다. 이 계산기는 3/12를 반영합니다." />
         <Amount label="반영 대상 미사용 연차수당 총액 (원)" value={annual} onChange={setAnnual} hint="퇴직 전전년도 발생·전년도 미사용 연차수당 중 반영 대상임을 확인한 총액입니다. 3/12를 반영하며 퇴직 때문에 비로소 발생하는 연차수당을 포함하지 마세요." />
       </div>
       <p className="text-xs leading-relaxed text-neutral-500">평균임금 제외기간과 연간 상여 또는 연차수당이 함께 있는 경우, 전체 산정기간 제외 또는 임금 산입 여부가 불명확한 경우에는 별도 공식 확인이 필요합니다. 이 계산기는 복합 산식의 금액을 표시하지 않습니다.</p>
@@ -93,7 +95,7 @@ export function SeverancePayCalculator() {
         </>
       ) : null}
       <p className="text-sm leading-relaxed text-neutral-600">퇴직소득세와 실수령액은 별도 계산입니다. <a className="underline font-semibold" href="https://hometax.go.kr" target="_blank" rel="noreferrer">국세청 홈택스</a>에서 해당 귀속연도 ‘퇴직소득 세액계산 프로그램’을 검색해 확인하세요.</p>
-      <p className="text-xs leading-relaxed text-neutral-600">공식 기준 확인 2026-12-28: <a className="underline" href="https://moel.go.kr/retirementpayCal.do" target="_blank" rel="noreferrer">고용노동부 퇴직금 계산기 및 예제</a> · <a className="underline" href="https://www.law.go.kr/LSW/lsLinkProc.do?joNo=000400000%5E000800000&lsNm=%EA%B7%BC%EB%A1%9C%EC%9E%90%ED%87%B4%EC%A7%81%EA%B8%89%EC%97%AC+%EB%B3%B4%EC%9E%A5%EB%B2%95&mode=4" target="_blank" rel="noreferrer">퇴직급여법 제4조·제8조</a> · <a className="underline" href="https://www.law.go.kr/법령/근로기준법/제2조" target="_blank" rel="noreferrer">근로기준법 제2조</a> · <a className="underline" href="https://www.law.go.kr/법령/근로기준법시행령/제2조" target="_blank" rel="noreferrer">시행령 제2조</a>.</p>
+      <p className="text-xs leading-relaxed text-neutral-600">공식 기준 확인 2026-12-28: <a className="underline" href="https://moel.go.kr/retirementpayCal.do" target="_blank" rel="noreferrer">고용노동부 퇴직금 계산기 및 예제</a> · <a className="underline" href="https://www.law.go.kr/LSW/lsLinkProc.do?efYd=20261116&joNo=000400000%5E000800000&lsNm=%EA%B7%BC%EB%A1%9C%EC%9E%90%ED%87%B4%EC%A7%81%EA%B8%89%EC%97%AC+%EB%B3%B4%EC%9E%A5%EB%B2%95&mode=4" target="_blank" rel="noreferrer">퇴직급여법 제4조·제8조</a> · <a className="underline" href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1033846731" target="_blank" rel="noreferrer">근로기준법 제2조</a> · <a className="underline" href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1029728869" target="_blank" rel="noreferrer">시행령 제2조</a> · <a className="underline" href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1030452787" target="_blank" rel="noreferrer">퇴직급여법 제9조</a> · <a className="underline" href="https://1350.moel.go.kr/home/hp/data/faqView.do?faq_idx=1000001050" target="_blank" rel="noreferrer">고용노동부 상여금 산입 안내</a>.</p>
       <CalculatorConsultCta calculatorLabel="퇴직금" defaultSituation="income_tax" resultSummary={summary} disabled={data.status !== "eligible"} />
     </div>
   );

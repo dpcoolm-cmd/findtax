@@ -312,7 +312,7 @@ test("주휴수당: 확인된 고정 일정의 평균 주 15시간 경계, 개�
 const severanceBase = {
   hireYmd: "2025-01-01", lastEmployedYmd: "2026-12-31", employee: "yes", ordinarySeveranceScheme: "yes",
   continuousServiceWithoutExclusions: "yes", stableWeeklyHours: "yes", averageWeeklyHours: 40,
-  averageWageBasisConfirmed: "yes", threeMonthWagesWon: 9_200_000, excludedAverageDays: 0, excludedAverageWagesWon: 0,
+  averageWageBasisConfirmed: "yes", priorBonusBasisConfirmed: "yes", threeMonthWagesWon: 9_200_000, excludedAverageDays: 0, excludedAverageWagesWon: 0,
   annualBonusEligibleWon: 0, annualLeaveEligibleWon: 0, dailyOrdinaryWageWon: 110_000,
 } as const;
 test("퇴직금: 실제 날짜·평균임금·통상임금 하한·세전 금액", () => {
@@ -362,7 +362,7 @@ test("퇴직금: 확인된 14h 미만·15h 이상, 평균임금 제외일/임금
   assert.equal(r.wageTotalForAverage, 8_200_000);
   assert.equal(r.dailyAverageWage, 100_000);
   assert.equal(r.calendar?.serviceDays, 730, "평균임금 제외일은 근속일에서 단순 차감하지 않는다");
-  for (const change of [{ employee: "unknown" }, { ordinarySeveranceScheme: "no" }, { continuousServiceWithoutExclusions: "no" }, { stableWeeklyHours: "no" }, { averageWageBasisConfirmed: "unknown" }, { averageWeeklyHours: undefined }, { dailyOrdinaryWageWon: undefined }, { annualBonusEligibleWon: undefined }, { threeMonthWagesWon: 0 }, { excludedAverageDays: 92 }, { excludedAverageDays: 0, excludedAverageWagesWon: 1 }, { excludedAverageDays: 10, annualBonusEligibleWon: 1000 }, { excludedAverageDays: 10, excludedAverageWagesWon: 9_200_001 }] as const) {
+  for (const change of [{ employee: "unknown" }, { ordinarySeveranceScheme: "no" }, { continuousServiceWithoutExclusions: "no" }, { stableWeeklyHours: "no" }, { averageWageBasisConfirmed: "unknown" }, { averageWageBasisConfirmed: "no" }, { priorBonusBasisConfirmed: "unknown" }, { priorBonusBasisConfirmed: "no" }, { averageWeeklyHours: undefined }, { dailyOrdinaryWageWon: undefined }, { annualBonusEligibleWon: undefined }, { threeMonthWagesWon: 0 }, { excludedAverageDays: 92 }, { excludedAverageDays: 0, excludedAverageWagesWon: 1 }, { excludedAverageDays: 10, annualBonusEligibleWon: 1000 }, { excludedAverageDays: 10, excludedAverageWagesWon: 9_200_001 }] as const) {
     const r = calculateSeverancePay({ ...severanceBase, ...change });
     assert.equal(r.status, "review");
     assert.equal(r.severanceGross, null);

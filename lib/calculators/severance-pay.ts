@@ -52,8 +52,10 @@ export type SeveranceInput = {
   continuousServiceWithoutExclusions: SeveranceConfirmation;
   stableWeeklyHours: SeveranceConfirmation;
   averageWeeklyHours?: number;
-  /** 법정 제외기간 및 제외 임금의 범위까지 확인한 경우만 yes */
+  /** 법정 제외기간 및 제외 임금, 특수 산정·조정이 없는 경우만 yes */
   averageWageBasisConfirmed: SeveranceConfirmation;
+  /** 직전 12개월 상여 산정 기준 및 별도 제외·조정이 없는 경우만 yes */
+  priorBonusBasisConfirmed: SeveranceConfirmation;
   threeMonthWagesWon?: number;
   excludedAverageDays?: number;
   excludedAverageWagesWon?: number;
@@ -88,7 +90,8 @@ export function calculateSeverancePay(input: SeveranceInput): SeveranceResult {
   if (typeof hours !== "number" || !Number.isFinite(hours) || hours < 0 || hours > 40) return empty("review", "고정된 4주 평균 주 소정근로시간을 확인하세요.", calendar);
   if (!calendar.oneYearCompleted) return empty("ineligible", "확인한 계속근로기간이 달력상 1년 미만이므로 일반 법정 퇴직금 지급요건에 미달합니다. 별도 약정은 확인하세요.", calendar);
   if (hours < 15) return empty("ineligible", "확인한 고정 4주 평균 주 소정근로시간이 15시간 미만이므로 일반 법정 퇴직금 지급요건에 미달합니다. 별도 약정은 확인하세요.", calendar);
-  if (input.averageWageBasisConfirmed !== "yes") return empty("review", "평균임금 산정기간의 임금 포함 범위, 제외기간과 해당 임금, 상여·연차수당 및 1일 통상임금을 확인하세요.", calendar);
+  if (input.averageWageBasisConfirmed !== "yes") return empty("review", "평균임금 산정기간의 임금 포함 범위, 제외기간과 해당 임금, 상여·연차수당 및 1일 통상임금을 확인하세요. 산재 등 평균임금 특수 산정·조정은 별도 확인하세요.", calendar);
+  if (input.priorBonusBasisConfirmed !== "yes") return empty("review", "퇴직일 이전 12개월의 상여금 산입 대상과 별도 제외·조정이 없는지 확인하세요. 직전 3개월 밖의 기간도 포함해 확인해야 합니다.", calendar);
   const { threeMonthWagesWon: wages, excludedAverageDays: excludedDays, excludedAverageWagesWon: excludedWages, annualBonusEligibleWon: bonus, annualLeaveEligibleWon: leave, dailyOrdinaryWageWon: ordinary } = input;
   if (!validMoney(wages) || !validMoney(excludedWages) || !validMoney(bonus) || !validMoney(leave) || !validMoney(ordinary) || ordinary <= 0 ||
       typeof excludedDays !== "number" || !Number.isInteger(excludedDays) || excludedDays < 0 || excludedDays >= calendar.calendarReferenceDays ||
