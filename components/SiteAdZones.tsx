@@ -6,7 +6,8 @@ import { getAdSlot } from "@/lib/seo/ads";
 import { usePathname } from "next/navigation";
 
 function hasAdSense(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID);
+  // 클라이언트 ID는 공개값이라 환경변수가 없어도 기본값으로 광고를 켠다.
+  return true;
 }
 
 function useCanShowAds(): boolean {
