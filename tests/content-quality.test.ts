@@ -6,6 +6,7 @@ import { BLOG_ARTICLES_PART1 } from "../lib/blog/all-posts-part1.ts";
 import { mergeBlogExtra } from "../lib/blog/extra-body.ts";
 import { hasSourceReferences } from "../lib/blog/source-references.ts";
 import { getBlogCta, getBlogIndexCta } from "../lib/blog/cta.ts";
+import { RECOVERED_2026_12_P1 } from "../lib/blog/recovered-2026-12-p1.ts";
 import { RECOVERED_2026_12 } from "../lib/blog/recovered-2026-12.ts";
 import { BLOG_CATEGORIES, resolveBlogCategory } from "../lib/blog/categories.ts";
 import { BLOG_ARTICLES_PART10 } from "../lib/blog/all-posts-part10.ts";
@@ -228,5 +229,25 @@ test("restored priority URLs retain unique original slugs, dates, sources and sa
   assert.equal(getBlogCta(RECOVERED_2026_12[0]).href, "/calculator");
   assert.equal(getBlogCta(RECOVERED_2026_12[1]).href, "/calculator/연말정산");
   const catalog = readFileSync(new URL("../lib/blog/posts.ts", import.meta.url), "utf8");
-  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+\];/);
+  assert.match(catalog, /BLOG_ARTICLES_PART2,\s+RECOVERED_2026_12,\s+RECOVERED_2026_12_P1,\s+\];/);
+});
+
+test("P1 restores five original year-end guides with limited and accurate directory CTA", () => {
+  const slugs = [
+    "2026-dual-income-child-deduction-allocation", "2026-child-tax-credit-card-academy",
+    "연말정산-카드공제-체크카드-전환-계산", "월세-세액공제-계약서-전입신고-이체내역",
+    "이직-중도퇴사-연말정산-원천징수영수증",
+  ];
+  assert.deepEqual(RECOVERED_2026_12_P1.map(a => a.slug), slugs);
+  for (const article of RECOVERED_2026_12_P1) {
+    assert.ok(hasSourceReferences(article));
+    assert.equal(resolveBlogCategory(article).id, "year_end");
+    assert.match(article.intro, /2026년 귀속/);
+    assert.deepEqual(mergeBlogExtra(article).sections, article.sections);
+    assert.equal(getBlogCta(article).href, "/calculator");
+    assert.match(getBlogCta(article).description, /직접 계산하지 않습니다/);
+    for (const section of article.sections)
+      for (const row of section.table?.rows ?? [])
+        assert.equal(row.length, section.table?.headers.length);
+  }
 });
