@@ -31,6 +31,7 @@ import { BLOG_ARTICLES_PART40 } from "@/lib/blog/all-posts-part40";
 import { BLOG_ARTICLES_PART41 } from "@/lib/blog/all-posts-part41";
 import { BLOG_ARTICLES_PART42 } from "@/lib/blog/all-posts-part42";
 import { BLOG_ARTICLES_PART43 } from "@/lib/blog/all-posts-part43";
+import { BLOG_ARTICLES_PART44 } from "@/lib/blog/all-posts-part44";
 import { BLOG_ARTICLES_SPONSORED } from "@/lib/blog/all-posts-sponsored";
 import { RECOVERED_2026_12_P4 } from "@/lib/blog/recovered-2026-12-p4";
 import { RECOVERED_2026_12_P5 } from "@/lib/blog/recovered-2026-12-p5";
@@ -56,6 +57,7 @@ function finalizeArticle(a: BlogArticle): BlogArticle {
  * 새 파트를 추가할 때는 import 후 이 배열 맨 앞에 넣기만 하면 됩니다.
  */
 const ALL_PARTS: BlogArticle[][] = [
+  BLOG_ARTICLES_PART44,
   BLOG_ARTICLES_PART43,
   BLOG_ARTICLES_PART42,
   BLOG_ARTICLES_PART41,
