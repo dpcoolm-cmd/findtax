@@ -21,7 +21,7 @@ import { BLOG_ARTICLES_PART5 } from "../lib/blog/all-posts-part5.ts";
 import { getContentReviewFlags } from "../lib/blog/content-audit.ts";
 
 test("revised policy articles distinguish proposals throughout the reading path", () => {
-  for (const original of BLOG_ARTICLES_PART10) {
+  for (const original of BLOG_ARTICLES_PART10.slice(0, 2)) {
     const article = mergeBlogExtra(original);
     assert.equal(article.datePublished, "2026-09-02");
     assert.equal(article.dateModified, "2026-09-22");
@@ -398,4 +398,26 @@ test("Japan coupon hub preserves original URL and nine direct, verified coupon l
   assert.match(JSON.stringify(article), /950엔/);
   assert.match(JSON.stringify(article), /9,500엔/);
   assert.equal(getBlogCta(article).href, "/calculator/travel-customs");
+});
+
+test("2027 enacted withholding article uses payment date, statutory exceptions, and official sources", () => {
+  const platform = BLOG_ARTICLES_PART10[2];
+  const text = JSON.stringify(platform);
+  const merged = mergeBlogExtra(platform);
+  assert.equal(merged.datePublished, "2026-09-02");
+  assert.equal(merged.dateModified, "2026-12-31");
+  assert.ok(merged.revisionNote);
+  assert.deepEqual(merged.sections, platform.sections);
+  assert.ok(merged.sections.some(section => section.table));
+  assert.ok(merged.sections.some(section => section.checklist?.length));
+  for (const section of merged.sections) for (const row of section.table?.rows ?? []) assert.equal(row.length, section.table?.headers.length);
+  // Date-based manual review flag stays; no proposal headline or description mismatch.
+  assert.deepEqual(getContentReviewFlags(merged), ["CHECK_PROPOSAL_VS_ENACTED"]);
+  assert.match(text, /2026년 12월 22일 공포/);
+  assert.match(text, /2027년 1월 1일 이후 지급분/);
+  assert.match(text, /의료보건 용역/);
+  assert.match(text, /법률 제22151호/);
+  assert.doesNotMatch(text, /개편안 가정 2\.2%|적용 목표는 2027년|최종 법령과 적용 범위를 확인해야/);
+  assert.ok(platform.sources?.some(source => source.url.includes("efYd=20270101&joNo=012900")));
+  assert.equal(getBlogCta(platform).href, "/calculator/종합소득세");
 });
