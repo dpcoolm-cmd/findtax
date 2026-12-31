@@ -10,6 +10,7 @@ export function getBlogIndexCta(category: BlogCategoryId | null) {
 
 export function getBlogCta(article: Pick<BlogArticle, "slug" | "h1">) {
   // Main subject determines the destination; incidental keywords must not win.
+  if (article.slug === "플랫폼노동자-원천세율-인하-2027") return { title: "종합소득세 신고 준비를 확인하세요", description: "수입·비용과 증빙 상태를 정리합니다. 과세표준을 기준으로 기본 산출세액을 확인하며 원천징수액이나 실제 환급액을 직접 계산하지 않습니다.", href: "/calculator/종합소득세", calculatorType: "income_decision" };
   if (article.slug === "2026-세제개편-양도세-장기보유특별공제") return { title: "장기거주 공제 적용연도를 확인하세요", description: "FindTax 계산기 목록은 2028년 장기거주 소득공제와 2029년 공제 한도의 실제 자격·세액을 직접 계산하지 않습니다. 위 확정 법률과 적용 시행령을 먼저 확인하세요.", href: "/calculator", calculatorType: "directory" };
   if (article.slug === "신용카드-소득공제-자녀추가공제-세제개편안") return { title: "귀속연도별 카드공제 조건을 확인하세요", description: "FindTax 계산기 목록은 2027년 카드 소득공제나 자녀별 실제 환급액을 직접 계산하지 않습니다. 위 적용 법령과 국세청 안내를 먼저 확인하세요.", href: "/calculator", calculatorType: "directory" };
   if (article.slug === "overseas-tax-refund-guide-japan-europe-singapore-thailand-taiwan-australia") return { title: "귀국할 때 한국 면세 범위를 확인하세요", description: "해외 현지 환급액이 아닌 여행자 한 명의 한국 입국 면세 범위를 확인합니다. 한도를 넘거나 조건 확인이 필요한 경우 관세청 공식 예상세액 조회를 이용하세요.", href: "/calculator/travel-customs", calculatorType: "travel_customs" };
