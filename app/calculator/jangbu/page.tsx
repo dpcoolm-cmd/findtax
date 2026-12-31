@@ -7,6 +7,8 @@ import { StickyPageLeadSection } from "@/components/StickyPageLeadSection";
 import { breadcrumbJsonLd, buildMainFaq, faqJsonLd } from "@/lib/seo/auto-content";
 import { absoluteUrl, ogImages } from "@/lib/seo/urls";
 import type { Metadata } from "next";
+import { RelatedCalculators } from "@/components/RelatedCalculators";
+import { SiteAdMid } from "@/components/SiteAdZones";
 
 export const revalidate = 86400;
 
@@ -65,6 +67,13 @@ export default function JangbuCalculatorPage() {
           <div>
             <BookkeepingFeeCalculator />
           </div>
+
+          <RelatedCalculators items={[
+            { href: "/calculator/1인사업자", title: "1인사업자 세무 운영표", description: "부가세·종소세·원천세 중 내게 필요한 의무를 정리합니다." },
+            { href: "/calculator/부가세", title: "부가세 계산기", description: "기장료와 별개로 이번 신고 부가세 규모를 봅니다." },
+            { href: "/calculator/종합소득세", title: "종합소득세 계산기", description: "장부 방식에 따라 달라지는 종소세 부담을 비교합니다." },
+          ]} />
+          <SiteAdMid />
 
           <section className="rounded-3xl bg-bg-muted p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
             <div>

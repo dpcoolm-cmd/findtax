@@ -5,6 +5,8 @@ import { RETIREMENT_REFERENCE } from "@/lib/calculators/retirement-income";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/seo/auto-content";
 import { absoluteUrl, ogImages } from "@/lib/seo/urls";
+import { RelatedCalculators } from "@/components/RelatedCalculators";
+import { SiteAdMid } from "@/components/SiteAdZones";
 
 const path = "/calculator/retirement-income";
 const title = "퇴직연금 노후월급 계산기 | 월 얼마가 부족할까?";
@@ -22,6 +24,12 @@ export default function RetirementIncomePage() {
       <h1 className="mt-5 text-3xl font-extrabold leading-tight md:text-4xl">내 퇴직연금은<br />월급으로 몇 년 나올까?</h1>
       <p className="mb-7 mt-4 text-base leading-7 text-ink-muted">퇴직 후 부족한 생활비, 준비한 자산으로 얼마나 채울 수 있을까요?</p>
       <RetirementIncomeCalculator />
+      <RelatedCalculators items={[
+        { href: "/calculator/퇴직금", title: "퇴직금 계산기", description: "노후월급의 출발점인 퇴직금 규모부터 계산합니다." },
+        { href: "/calculator/연말정산", title: "연금·IRP 절세 시뮬레이터", description: "연금저축·IRP 납입으로 줄일 수 있는 세금을 봅니다." },
+        { href: "/calculator/savings-interest", title: "예금·적금 이자 계산기", description: "목돈을 예금에 둘 때 세후 만기 금액을 비교합니다." },
+      ]} />
+      <SiteAdMid />
       <section className="mt-10 border-t border-line pt-7">
         <h2 className="text-xl font-bold">계산 근거와 한계</h2>
         <p className="mt-3 text-sm text-ink-muted">공식자료 확인 {RETIREMENT_REFERENCE.lastVerifiedAt} · 세액 산출이 아닌 현금흐름 시뮬레이션</p>

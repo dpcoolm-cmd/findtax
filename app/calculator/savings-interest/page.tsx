@@ -5,6 +5,8 @@ import { SavingsInterestCalculator } from "@/components/calculators/SavingsInter
 import { SAVINGS_INTEREST_REFERENCE } from "@/lib/calculators/savings-interest";
 import { breadcrumbJsonLd } from "@/lib/seo/auto-content";
 import { absoluteUrl, ogImages } from "@/lib/seo/urls";
+import { RelatedCalculators } from "@/components/RelatedCalculators";
+import { SiteAdMid } from "@/components/SiteAdZones";
 
 const path = "/calculator/savings-interest";
 const title = "예금·적금 이자 계산기 | 세후 만기 금액 계산";
@@ -28,6 +30,12 @@ export default function SavingsInterestPage() {
       <h1 className="mt-5 text-3xl font-extrabold leading-tight md:text-4xl">예금·적금 이자 계산기</h1>
       <p className="mb-7 mt-4 text-base leading-7 text-ink-muted">가입 금액과 기간, 금리를 넣고 세금을 뺀 뒤 만기에 받을 금액을 비교해 보세요.</p>
       <SavingsInterestCalculator />
+      <RelatedCalculators items={[
+        { href: "/calculator/retirement-income", title: "노후월급 계산기", description: "모은 자산이 퇴직 후 몇 년의 생활비가 되는지 봅니다." },
+        { href: "/calculator/연말정산", title: "연금·IRP 절세 시뮬레이터", description: "예금 이자와 연금 세액공제를 함께 비교합니다." },
+        { href: "/calculator/종합소득세", title: "종합소득세 계산기", description: "금융소득이 커지면 합산 신고 기준을 확인합니다." },
+      ]} />
+      <SiteAdMid />
       <section className="mt-10 border-t border-line pt-7">
         <h2 className="text-xl font-bold">계산 방식과 적용 범위</h2>
         <p className="mt-3 text-sm leading-7">예금은 예치 원금에 연이율과 가입 개월 수를 곱해 단리로 계산합니다. 적금은 매월 초 납입한다고 가정하고, 각 납입액이 실제 예치된 개월 수만큼 이자를 얻도록 계산합니다. 일반과세 예상액은 이자소득세 14%와 지방소득세(소득세액의 10%)를 합친 15.4%를 세전 이자에 적용합니다.</p>
@@ -41,13 +49,6 @@ export default function SavingsInterestPage() {
         <p className="mt-5 text-xs text-ink-muted">세율 기준 확인 {SAVINGS_INTEREST_REFERENCE.lastVerifiedAt}</p>
         <ul className="mt-3 space-y-2 text-sm">{SAVINGS_INTEREST_REFERENCE.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">{source.title}</a></li>)}</ul>
         <p className="mt-5 border-l-2 border-primary pl-4 text-sm leading-7 text-ink-muted">이 결과는 입력값과 표시된 가정을 바탕으로 한 참고용 추정치입니다. 금융상품의 실제 수익이나 개인별 세액·비과세 적용을 보장하지 않습니다.</p>
-      </section>
-      <section className="mt-8 border-t border-line pt-6">
-        <h2 className="text-lg font-bold">함께 확인할 계산기</h2>
-        <div className="mt-4 flex flex-col gap-4 text-sm font-semibold">
-          <Link className="underline underline-offset-4" href="/calculator/연말정산">연금저축·IRP 절세 시뮬레이터</Link>
-          <Link className="underline underline-offset-4" href="/calculator/retirement-income">노후월급 계산기</Link>
-        </div>
       </section>
     </div>
   </div>;

@@ -2,47 +2,25 @@
 
 import { AdBanner } from "@/components/AdBanner";
 import { isAdEligiblePath } from "@/lib/seo/ad-eligibility";
-import { getAdSlot } from "@/lib/seo/ads";
+import { getAdSlot, type AdZone } from "@/lib/seo/ads";
 import { usePathname } from "next/navigation";
 
-function hasAdSense(): boolean {
-  // 클라이언트 ID는 공개값이라 환경변수가 없어도 기본값으로 광고를 켠다.
-  return true;
-}
-
-function useCanShowAds(): boolean {
-  return isAdEligiblePath(usePathname());
+// 존 여백은 AdBanner 자체에 붙인다. 미충전으로 접히면 여백까지 함께 사라진다.
+function SiteAdZone({ zone, className }: { zone: AdZone; className: string }) {
+  const canShowAds = isAdEligiblePath(usePathname());
+  const slot = getAdSlot(zone);
+  if (!canShowAds || !slot) return null;
+  return <AdBanner slot={slot} className={`ad-slot-zone mx-auto w-full max-w-5xl px-4 sm:px-6 ${className}`} />;
 }
 
 export function SiteAdTop() {
-  const canShowAds = useCanShowAds();
-  const slot = getAdSlot("top");
-  if (!canShowAds || !hasAdSense() || !slot) return null;
-  return (
-    <div className="ad-slot-zone mx-auto w-full max-w-5xl px-4 pt-3 sm:px-6">
-      <AdBanner slot={slot} />
-    </div>
-  );
+  return <SiteAdZone zone="top" className="pt-3" />;
 }
 
 export function SiteAdMid() {
-  const canShowAds = useCanShowAds();
-  const slot = getAdSlot("mid");
-  if (!canShowAds || !hasAdSense() || !slot) return null;
-  return (
-    <div className="ad-slot-zone mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
-      <AdBanner slot={slot} />
-    </div>
-  );
+  return <SiteAdZone zone="mid" className="py-6" />;
 }
 
 export function SiteAdFooter() {
-  const canShowAds = useCanShowAds();
-  const slot = getAdSlot("footer");
-  if (!canShowAds || !hasAdSense() || !slot) return null;
-  return (
-    <div className="ad-slot-zone mx-auto w-full max-w-5xl px-4 pb-4 sm:px-6">
-      <AdBanner slot={slot} />
-    </div>
-  );
+  return <SiteAdZone zone="footer" className="pb-4" />;
 }
