@@ -40,7 +40,30 @@ export const BLOG_ARTICLES_PART2: BlogArticle[] = [
     closing:
       "개인사업자 세금은 ‘모르고 지나가면’ 복리처럼 불어나는 경우가 많습니다. 분기마다 전문가와 짧게라도 점검하는 리듬을 추천합니다. 무료 상담으로 현재 상태를 점검해 보세요.",
     datePublished: "2026-04-18",
-    dateModified: "2026-04-18",
+    dateModified: "2027-01-01",
+    revisionNote: "국세청 부가가치세·종합소득세·원천징수 안내와 부가가치세법 제8조를 확인해 공식 출처를 추가했습니다.",
+    sources: [
+      {
+        title: "국세청 부가가치세 개요: 사업자등록·과세유형·신고납부",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7806&mi=2272",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 종합소득세 개요: 신고 대상·5월 1일~31일 신고납부",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7664&mi=2224",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 원천징수 신고납부기한: 일반·반기납부·지급명세서",
+        url: "https://nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2414&cntntsId=7702",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 부가가치세법 제8조 사업자등록",
+        url: "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%B6%80%EA%B0%80%EA%B0%80%EC%B9%98%EC%84%B8%EB%B2%95/%EC%A0%9C8%EC%A1%B0",
+        checkedAt: "2027-01-01",
+      },
+    ],
   },
   {
     slug: "서울-세무사-추천",
@@ -180,18 +203,18 @@ export const BLOG_ARTICLES_PART2: BlogArticle[] = [
   },
   {
     slug: "종합소득세-신고-기간-2026",
-    metaTitle: "종합소득세 신고 기간 2026 — 일정과 준비 | findtax.kr",
+    metaTitle: "종합소득세 신고 기간 2027 — 2026년 귀속 신고 일정 정리 | findtax.kr",
     metaDescription:
-      "2026년 종합소득세 신고·납부 기간의 흐름, 연장 가능 여부, 홈택스 점검 포인트를 정리했습니다. 직장인·사업자 공통 체크리스트 포함.",
-    keywords: ["종합소득세 신고 기간", "2026", "홈택스"],
-    h1: "종합소득세 신고 기간 2026 — 놓치지 말아야 할 일정",
+      "2026년 귀속 종합소득세의 2027년 신고·납부 기간(5월 1일~5월 31일, 성실신고확인서 제출자는 6월 30일)과 연장 절차, 홈택스 점검 포인트를 정리했습니다. 직장인·사업자 공통 체크리스트 포함.",
+    keywords: ["종합소득세 신고 기간", "2027 종합소득세", "홈택스"],
+    h1: "종합소득세 신고 기간 2027 — 놓치지 말아야 할 일정",
     intro:
-      "신고 기간은 매년 법령과 휴일에 따라 미세하게 달라질 수 있으므로, 국세청 공지를 기준으로 캘린더에 넣어 두는 것이 가장 안전합니다. 2026년에도 일반적으로 정해진 창구가 열리기 전에 서류를 모아 두는 것이 핵심입니다. 여기서는 준비 타임라인 관점에서 기간을 설명합니다.",
+      "신고 기간은 매년 법령과 휴일에 따라 미세하게 달라질 수 있으므로, 국세청 공지를 기준으로 캘린더에 넣어 두는 것이 가장 안전합니다. 2026년 귀속 종합소득세는 다음 해인 2027년 5월 1일부터 5월 31일까지(성실신고확인서 제출자는 6월 30일까지) 신고·납부하는 것이 원칙입니다. 정해진 창구가 열리기 전에 서류를 모아 두는 것이 핵심입니다. 여기서는 준비 타임라인 관점에서 기간을 설명합니다.",
     sections: [
       {
         h2: "과세연도와 신고·납부의 관계",
         paragraphs: [
-          "전년도 소득을 정리하는 것이 기본입니다. 연말정산만으로 끝나는지, 별도 신고가 필요한지 먼저 갈림길을 확인하세요.",
+          "당해 과세기간(2026년 1월 1일~12월 31일)에 발생한 종합소득을 정리해 다음 해 5월에 신고하는 것이 기본입니다. 근로소득만 있고 연말정산을 마친 직장인은 원칙적으로 확정신고 대상이 아니지만, 사업·이자·배당·연금·기타소득이 함께 있으면 달라질 수 있습니다. 연말정산만으로 끝나는지, 별도 신고가 필요한지 먼저 갈림길을 확인하세요.",
         ],
       },
       {
@@ -210,7 +233,30 @@ export const BLOG_ARTICLES_PART2: BlogArticle[] = [
     closing:
       "기간은 ‘제출 마감’만이 아니라 ‘서류 수집 마감’도 함께 설계해야 합니다. 여유를 두고 전문가 검토를 넣고 싶다면 무료 상담으로 일정을 점검해 보세요.",
     datePublished: "2026-04-18",
-    dateModified: "2026-04-18",
+    dateModified: "2027-01-01",
+    revisionNote: "2026년 귀속 신고는 2027년 5월 1일~31일(성실신고 6월 30일)이라는 점을 반영하고 국세청·국가법령정보센터 출처를 추가했습니다.",
+    sources: [
+      {
+        title: "국세청 종합소득세 개요: 5월 1일~31일 신고납부·성실신고확인서 제출자 6월 30일",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7664&mi=2224",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 신고·납부기한 연장·징수유예·압류유예 신청 방법",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7816&mi=2400",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 국세기본법 제5조 기한의 특례",
+        url: "https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1017902533",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 소득세법 제76조 확정신고납부",
+        url: "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1034036119",
+        checkedAt: "2027-01-01",
+      },
+    ],
   },
   {
     slug: "직장인-부업-세금-신고",
@@ -244,15 +290,33 @@ export const BLOG_ARTICLES_PART2: BlogArticle[] = [
     closing:
       "부업 세금은 숨기면 커지고, 정리하면 관리 가능한 수준으로 돌아옵니다. 본인의 소득 종류를 표로 정리한 뒤 세무사 무료 상담으로 확인해 보세요.",
     datePublished: "2026-04-18",
-    dateModified: "2026-04-18",
+    dateModified: "2027-01-01",
+    revisionNote: "국세청 종합소득세 개요·모두채움 환급 안내와 2027년 시행 소득세법 제129조를 확인해 공식 출처를 추가했습니다.",
+    sources: [
+      {
+        title: "국세청 종합소득세 개요: 신고 대상·확정신고 제외·5월 신고납부",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7664&mi=2224",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 모두채움 신고 안내(환급): 원천징수세액과 환급금 구조",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239072&mi=41095",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 소득세법 제129조 원천징수세율(2027-01-01 시행)",
+        url: "https://www.law.go.kr/LSW/lsLinkProc.do?efYd=20270101&joNo=012900&lsNm=%EC%86%8C%EB%93%9D%EC%84%B8%EB%B2%95&mode=11",
+        checkedAt: "2027-01-01",
+      },
+    ],
   },
   {
     slug: "양도세-비과세-조건-2026",
-    metaTitle: "양도세 비과세 조건 2026 — 주택 양도 핵심 | findtax.kr",
+    metaTitle: "양도세 비과세 조건 2027 — 주택 양도 핵심 | findtax.kr",
     metaDescription:
       "1세대1주택 등 주택 양도소득세 비과세의 기본 조건과, 자주 묻는 오해를 정리했습니다. 실제 적용은 사실관계 확인이 필수입니다.",
-    keywords: ["양도세 비과세", "1세대1주택", "2026"],
-    h1: "양도세 비과세 조건 2026 — 주택 양도에서 알아두기",
+    keywords: ["양도세 비과세", "1세대1주택", "2027"],
+    h1: "양도세 비과세 조건 2027 — 주택 양도에서 알아두기",
     intro:
       "비과세·감면은 법령이 정한 요건을 모두 충족할 때만 적용됩니다. 인터넷에 떠도는 체크리스트를 그대로 믿기보다, 보유 기간·거주 기간·면적·가격·조정대상지역 여부를 본인 주택에 대입해 보아야 합니다. 이 글은 방향을 잡기 위한 개괄이며, 최종 판단은 전문가 확인이 필요합니다.",
     sections: [
@@ -278,7 +342,25 @@ export const BLOG_ARTICLES_PART2: BlogArticle[] = [
     closing:
       "비과세는 ‘당연히 된다’가 아니라 ‘입증된다’는 관점으로 접근해야 합니다. 계약 전에 세무사·법무사와 사전 검토를 받는 것이 안전합니다. 무료 상담으로 시작해 보세요.",
     datePublished: "2026-04-18",
-    dateModified: "2026-04-18",
+    dateModified: "2027-01-01",
+    revisionNote: "2027-01-01 시행 소득세법 제89조·시행령 제154조와 국세청 양도소득세 안내를 확인해 공식 출처를 추가했습니다.",
+    sources: [
+      {
+        title: "국가법령정보센터 소득세법 제89조 비과세 양도소득(2027-01-01 시행)",
+        url: "https://www.law.go.kr/LSW/lsLinkProc.do?joNo=008900&lsClsCd=L&lsNm=%EC%86%8C%EB%93%9D%EC%84%B8%EB%B2%95&mode=11",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 소득세법 시행령 제154조 1세대1주택의 범위",
+        url: "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032960905",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 양도소득세 개요: 1세대1주택 비과세·고가주택(12억원)·예정신고",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7707",
+        checkedAt: "2027-01-01",
+      },
+    ],
   },
   {
     slug: "사업자등록-세금-정리",
@@ -312,7 +394,25 @@ export const BLOG_ARTICLES_PART2: BlogArticle[] = [
     closing:
       "사업자등록은 시작일 뿐입니다. 이후 운영이 세무 리스크를 결정합니다. 초기 세팅을 함께할 세무사를 찾고 싶다면 무료 상담을 신청해 보세요.",
     datePublished: "2026-04-18",
-    dateModified: "2026-04-18",
+    dateModified: "2027-01-01",
+    revisionNote: "부가가치세법 제8조와 국세청 부가가치세·원천징수 안내를 확인해 공식 출처를 추가했습니다.",
+    sources: [
+      {
+        title: "국가법령정보센터 부가가치세법 제8조 사업자등록(사업 개시일부터 20일 이내)",
+        url: "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%B6%80%EA%B0%80%EA%B0%80%EC%B9%98%EC%84%B8%EB%B2%95/%EC%A0%9C8%EC%A1%B0",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 부가가치세 개요: 사업자등록·과세유형·신고납부",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7806&mi=2272",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 원천징수 신고납부기한: 일반·반기납부·지급명세서",
+        url: "https://nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2414&cntntsId=7702",
+        checkedAt: "2027-01-01",
+      },
+    ],
   },
   {
     slug: "연말정산-환급-늘리는-법",
@@ -452,6 +552,24 @@ export const BLOG_ARTICLES_PART2: BlogArticle[] = [
     closing:
       "임대소득은 장기 보유가 전제이므로, 매년 신고 품질이 이후 분쟁·조사에 영향을 줍니다. 전문가와 연간 리듬을 맞춰 두면 안심이 됩니다. 무료 상담으로 시작해 보세요.",
     datePublished: "2026-04-18",
-    dateModified: "2026-04-18",
+    dateModified: "2027-01-01",
+    revisionNote: "국세청 주택임대소득 신고안내·분리과세 안내와 종합소득세 개요를 확인해 공식 출처를 추가했습니다.",
+    sources: [
+      {
+        title: "국세청 주택임대소득 신고안내: 종합과세와 분리과세 선택",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7686&mi=2250",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 주택임대소득 분리과세: 필요경비율·공제금액 계산구조",
+        url: "https://nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7679&mi=2247",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 종합소득세 개요: 신고 대상·5월 1일~31일 신고납부",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7664&mi=2224",
+        checkedAt: "2027-01-01",
+      },
+    ],
   },
 ];

@@ -148,7 +148,7 @@ export function TaxDeadlinePanel({
                 onClick={useOfficialDeadline}
                 className="text-sm font-bold text-[#6A442D] underline underline-offset-4"
               >
-                7월 27일 공식 일정 사용
+                {formatKoreanDate(CURRENT_VAT_FILING_DEADLINE.deadline)} 공식 일정 사용
               </button>
             ) : null}
           </div>
@@ -254,14 +254,14 @@ export function TaxDeadlinePanel({
           <p className="mt-5 text-xs leading-5 text-ink-soft">
             {caseType === "vat" ? (
               <>
-                2026년 1기 일반 신고기한은{" "}
+                {CURRENT_VAT_FILING_DEADLINE.periodLabel} 기한은{" "}
                 <Link
                   href={CURRENT_VAT_FILING_DEADLINE.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="font-bold underline underline-offset-2"
                 >
-                  국세청 7월 27일 안내
+                  국세청 신고납부기한 안내
                 </Link>
                 를 기준으로 합니다. 직권연장·개별연장 대상은 본인 안내문을 우선 확인하세요.
               </>

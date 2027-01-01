@@ -114,7 +114,7 @@ export function ComprehensiveIncomeTaxCalculator() {
             headlineLabel="예상 세금:"
             amountWon={result.data.tax}
             basisLines={[
-              `과세표준 ${won(result.data.taxable)} 구간에 2026년 산출세율·누진공제 적용`,
+              `과세표준 ${won(result.data.taxable)} 구간에 ${COMPREHENSIVE_INCOME_TAX_REFERENCE_YEAR}년 산출세율·누진공제 적용`,
               `유효세율(참고) 약 ${result.data.eff.toFixed(2)}%`,
             ]}
             formulaModalBody={formulaBody}

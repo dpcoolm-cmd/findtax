@@ -17,6 +17,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { FaqSection } from "@/components/SeoBlocks";
 import { StickyPageLeadSection } from "@/components/StickyPageLeadSection";
 import { TaxRulesBadge } from "@/components/TaxRulesBadge";
+import { TAX_RULES_LAST_VERIFIED } from "@/config/tax-display";
 import { getBlogArticle } from "@/lib/blog/posts";
 import { breadcrumbJsonLd, buildMainFaq } from "@/lib/seo/auto-content";
 import { CALCULATOR_SLUGS, isCalculatorSlug, type CalculatorSlug } from "@/lib/seo/calculators";
@@ -223,7 +224,7 @@ export default async function CalculatorPage({
                 </div>
                 <div className="bg-white px-4 py-4">
                   <p className="text-xs font-bold text-[#6A442D]">기준 점검월</p>
-                  <p className="mt-1 text-sm font-black text-ink">2026-07</p>
+                  <p className="mt-1 text-sm font-black text-ink">{TAX_RULES_LAST_VERIFIED}</p>
                 </div>
                 <div className="bg-white px-4 py-4">
                   <p className="text-xs font-bold text-[#6A442D]">결과 사용범위</p>

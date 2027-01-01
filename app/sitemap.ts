@@ -40,6 +40,11 @@ const STATIC_LAST_MODIFIED: Record<string, string> = {
 };
 const SITUATION_LAST_MODIFIED = "2026-07-16";
 const CALCULATOR_LAST_MODIFIED = "2026-10-26";
+/** 2027-01-01 계산기 요율·세율 갱신으로 내용이 실제로 바뀐 계산기만 따로 찍는다. */
+const CALCULATOR_LAST_MODIFIED_OVERRIDES: Partial<Record<string, string>> = {
+  종합소득세: "2027-01-01",
+  "4대보험": "2027-01-01",
+};
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getBaseUrl().replace(/\/$/, "");
@@ -77,7 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const slug of CALCULATOR_SLUGS) {
     urls.push({
       url: `${base}${calculatorPath(slug)}`,
-      lastModified: new Date(CALCULATOR_LAST_MODIFIED),
+      lastModified: new Date(CALCULATOR_LAST_MODIFIED_OVERRIDES[slug] ?? CALCULATOR_LAST_MODIFIED),
     });
   }
 

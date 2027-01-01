@@ -59,13 +59,13 @@ export const BLOG_ARTICLES_PART1: BlogArticle[] = [
     keywords: ["2026 종합소득세", "종합소득세 신고", "홈택스", "소득공제"],
     h1: "2026 종합소득세 신고 방법 — 일정부터 제출까지",
     intro:
-      "매년 봄이면 종합소득세 신고가 화제가 되지만, 처음 접하는 사람에게는 ‘무엇부터 해야 하는지’가 가장 큰 장벽입니다. 2026년에도 기본 흐름은 과세기간 확정 → 소득·세액공제 정리 → 신고서 작성 → 납부 또는 환급 순입니다. 다만 금융·디지털 소득, 부업, 해외 자산 등 개인별 변수가 늘어나면서 준비 기간을 넉넉히 잡는 것이 중요해졌습니다.",
+      "매년 봄이면 종합소득세 신고가 화제가 되지만, 처음 접하는 사람에게는 ‘무엇부터 해야 하는지’가 가장 큰 장벽입니다. 2026년 귀속 신고에서도 기본 흐름은 과세기간 확정 → 소득·세액공제 정리 → 신고서 작성 → 납부 또는 환급 순입니다. 다만 금융·디지털 소득, 부업, 해외 자산 등 개인별 변수가 늘어나면서 준비 기간을 넉넉히 잡는 것이 중요해졌습니다.",
     sections: [
       {
         h2: "종합소득세 신고 대상과 과세기간을 먼저 확인합니다",
         paragraphs: [
           "근로소득만 있고 연말정산을 마친 직장인은 원칙적으로 별도 종합소득세 신고가 없을 수 있습니다. 반면 사업소득·이자·배당·연금·기타소득이 일정 금액을 넘거나, 연말정산을 하지 않은 경우에는 신고 의무가 생깁니다.",
-          "과세기간은 일반적으로 전년도 1월 1일부터 12월 31일까지이며, 신고·납부 기한은 법령에 따라 매년 공지됩니다. 홈택스 공지와 관할 세무서 안내를 함께 확인해 두면, 전산 장애나 연장 공지에도 대비하기 쉽습니다.",
+          "과세기간은 일반적으로 전년도 1월 1일부터 12월 31일까지이며, 신고·납부 기한은 다음 해 5월 1일부터 5월 31일까지(성실신고확인서 제출자는 6월 30일까지)입니다(소득세법 제70조·제70조의2·제76조). 기한이 공휴일·토요일이면 그 다음 날까지 신고할 수 있고, 매년 국세청 공지와 관할 세무서 안내를 함께 확인해 두면 전산 장애나 연장 공지에도 대비하기 쉽습니다.",
         ],
       },
       {
@@ -92,7 +92,25 @@ export const BLOG_ARTICLES_PART1: BlogArticle[] = [
     closing:
       "2026년 종합소득세 신고는 개인별로 변수가 많아, ‘남의 체크리스트’를 그대로 베끼기 어렵습니다. 본인의 소득 구조를 한 장으로 요약해 두고, 공제와 특례를 하나씩 대조해 보세요. 확신이 서지 않는 구간은 세무사 상담으로 초기에 방향을 잡는 것이 비용 대비 효과가 큽니다.",
     datePublished: "2026-04-18",
-    dateModified: "2026-04-18",
+    dateModified: "2027-01-01",
+    revisionNote: "국세청 종합소득세 개요와 소득세법 제76조·제77조를 확인해 신고기한·분할납부 근거를 보강하고 공식 출처를 추가했습니다.",
+    sources: [
+      {
+        title: "국세청 종합소득세 개요: 신고 대상·5월 1일~31일 신고납부·확정신고 제외",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7664&mi=2224",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 소득세법 제76조 확정신고납부",
+        url: "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1034036119",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 소득세법 제77조 분할납부",
+        url: "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1023584639",
+        checkedAt: "2027-01-01",
+      },
+    ],
   },
   {
     slug: "양도세-절세-방법-5가지",
@@ -138,7 +156,25 @@ export const BLOG_ARTICLES_PART1: BlogArticle[] = [
     closing:
       "다섯 가지는 출발점입니다. 실제 사안은 사실관계 하나만 달라져도 결론이 바뀌므로, 최종 결정 전에 세무사·법무사와 면밀히 상담하는 것이 안전합니다. 절세와 컴플라이언스를 함께 잡고 싶다면 무료 상담으로 먼저 방향을 잡아 보세요.",
     datePublished: "2026-04-18",
-    dateModified: "2026-04-18",
+    dateModified: "2027-01-01",
+    revisionNote: "국세청 양도소득세 안내와 소득세법 제89조·제97조를 확인해 공식 출처를 추가했습니다.",
+    sources: [
+      {
+        title: "국세청 양도소득세 개요: 과세대상·1세대1주택 비과세·예정신고",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7707",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 소득세법 제89조 비과세 양도소득(2027-01-01 시행)",
+        url: "https://www.law.go.kr/LSW/lsLinkProc.do?joNo=008900&lsClsCd=L&lsNm=%EC%86%8C%EB%93%9D%EC%84%B8%EB%B2%95&mode=11",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 소득세법 제97조 필요경비 계산",
+        url: "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032881291",
+        checkedAt: "2027-01-01",
+      },
+    ],
   },
   {
     slug: "프리랜서-세금-신고-완벽가이드",
@@ -166,7 +202,7 @@ export const BLOG_ARTICLES_PART1: BlogArticle[] = [
       {
         h2: "원천징수 영수증과 종합소득세의 연결",
         paragraphs: [
-          "3.3% 원천징수만으로 끝난다고 착각하기 쉽지만, 실제 세액은 연말에 다시 계산됩니다. 공제를 적극 활용하면 환급이 나올 수도 있고, 반대로 추가 납부가 생길 수도 있습니다.",
+          "원천징수로 세금을 뗐다고 해서 그것으로 끝나는 것은 아닙니다. 일반 원천징수대상 사업소득은 2026년 지급분까지 3.3%(국세 3%+지방소득세 0.3%)였고, 2027년 1월 1일 이후 지급분부터는 지방소득세를 포함해 2.2%로 바뀝니다. 다만 대통령령으로 정하는 의료보건 용역과 보험모집·방문판매·음료품 계약배달 등 법정 예외는 국세 3%를 유지합니다(소득세법 제129조). 어느 쪽이든 원천징수는 최종 세액 확정이 아니라 미리 낸 세금에 가깝고, 실제 세액은 다음 해 종합소득세 신고에서 다시 계산됩니다. 공제를 적극 활용하면 환급이 나올 수도 있고, 반대로 추가 납부가 생길 수도 있습니다.",
         ],
       },
       {
@@ -179,7 +215,30 @@ export const BLOG_ARTICLES_PART1: BlogArticle[] = [
     closing:
       "프리랜서 세금은 ‘한 번에 정리’보다 ‘분기별 습관’이 더 중요합니다. 지금 소득 구조를 표로 그려 보고, 빠진 공제가 없는지 점검해 보세요. 전문가와 초기 세팅을 맞춰 두면 이후 몇 년간 신고 스트레스가 크게 줄어듭니다.",
     datePublished: "2026-04-18",
-    dateModified: "2026-04-18",
+    dateModified: "2027-01-01",
+    revisionNote: "2027년 1월 1일 이후 지급분 원천징수세율(2.2%, 법정 예외 3%)을 반영하고 국세청·국가법령정보센터 공식 출처를 추가했습니다.",
+    sources: [
+      {
+        title: "국세청 종합소득세 개요: 신고 대상·5월 1일~31일 신고납부",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7664&mi=2224",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 소득세법 제129조 원천징수세율(2027-01-01 시행)",
+        url: "https://www.law.go.kr/LSW/lsLinkProc.do?efYd=20270101&joNo=012900&lsNm=%EC%86%8C%EB%93%9D%EC%84%B8%EB%B2%95&mode=11",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 부가가치세 개요: 과세유형·사업자등록·신고납부",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7806&mi=2272",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 부가가치세법 제8조 사업자등록",
+        url: "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%B6%80%EA%B0%80%EA%B0%80%EC%B9%98%EC%84%B8%EB%B2%95/%EC%A0%9C8%EC%A1%B0",
+        checkedAt: "2027-01-01",
+      },
+    ],
   },
   {
     slug: "법인세-절세-전략",
@@ -219,7 +278,20 @@ export const BLOG_ARTICLES_PART1: BlogArticle[] = [
     closing:
       "법인세 절세는 내부 통제와 데이터 품질이 받쳐줄 때 지속 가능합니다. 회계·세무·인사 시스템을 점검하고, 공제 제도를 연간 캘린더에 올려 두세요. 구체적 숫자는 세무사와 함께 모델링하는 것이 안전합니다.",
     datePublished: "2026-04-18",
-    dateModified: "2026-04-18",
+    dateModified: "2027-01-01",
+    revisionNote: "국세청 법인세 신고절차·신고납부안내로 세무조정과 신고기한 근거를 확인하고 공식 출처를 추가했습니다.",
+    sources: [
+      {
+        title: "국세청 법인세 신고절차: 세무조정·손금/익금 조정·신고기한",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7975&mi=2375",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 법인세 신고납부안내: 결산월별 법정신고기한과 제출서류",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7745&mi=2314",
+        checkedAt: "2027-01-01",
+      },
+    ],
   },
   {
     slug: "증여세-계산-방법-쉽게",
@@ -430,7 +502,25 @@ export const BLOG_ARTICLES_PART1: BlogArticle[] = [
     closing:
       "환급은 보너스가 아니라 ‘정확한 신고의 결과’입니다. 스스로 확신이 없다면 세무사에게 검증을 맡기고, 다음 해에는 같은 실수를 반복하지 않도록 체크리스트를 남겨 두세요.",
     datePublished: "2026-04-18",
-    dateModified: "2026-04-18",
+    dateModified: "2027-01-01",
+    revisionNote: "국세청 종합소득세 개요·모두채움 환급 안내와 국세기본법 제45조의2를 확인해 공식 출처를 추가했습니다.",
+    sources: [
+      {
+        title: "국세청 종합소득세 개요: 신고납부·지방소득세 신고 안내",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7664&mi=2224",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국세청 모두채움 신고 안내(환급): 기납부세액과 환급금 발생 구조",
+        url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239072&mi=41095",
+        checkedAt: "2027-01-01",
+      },
+      {
+        title: "국가법령정보센터 국세기본법 제45조의2 경정 등의 청구(5년)",
+        url: "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1031181339",
+        checkedAt: "2027-01-01",
+      },
+    ],
   },
   {
     slug: "세무사-비용-얼마나-들까",

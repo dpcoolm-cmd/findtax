@@ -19,6 +19,7 @@ import { calculateSideHustleTaxDiagnosis } from "../lib/calculators/side-hustle-
 import { calculateAdvisorCostBenefit } from "../lib/calculators/advisor-cost-benefit.ts";
 import { calculateVatReadiness } from "../lib/tax-cases/vat-readiness.ts";
 import {
+  CURRENT_VAT_FILING_DEADLINE,
   deadlineBadge,
   deadlineDaysRemaining,
 } from "../lib/tax-cases/deadlines.ts";
@@ -73,21 +74,22 @@ test("광고는 콘텐츠 페이지에만 표시하고 전환·회원·정책 �
   assert.equal(isAdEligiblePath("/admin/insights"), false);
 });
 
-test("2026년 7월 국민연금 근로자 부담률 4.75%를 적용한다", () => {
+test("2027년 국민연금 근로자 부담률 5%와 고용보험 1%를 적용한다", () => {
   const result = monthlySocialInsurance({ monthlySalaryWon: 3_000_000, role: "employee" });
 
-  assert.equal(result.nationalPension, 142_500);
+  assert.equal(result.nationalPension, 150_000);
   assert.equal(result.health, 107_850);
-  assert.equal(result.employment, 27_000);
+  assert.equal(result.longTermCare, 14_991);
+  assert.equal(result.employment, 30_000);
 });
 
 test("국민연금 상한은 건강보험과 고용보험 산정 기준을 제한하지 않는다", () => {
   const result = monthlySocialInsurance({ monthlySalaryWon: 10_000_000, role: "employee" });
 
   assert.equal(result.contributionBaseWon, NATIONAL_PENSION_MONTHLY_CAP_WON);
-  assert.equal(result.nationalPension, 313_025);
+  assert.equal(result.nationalPension, 329_500);
   assert.equal(result.health, 359_500);
-  assert.equal(result.employment, 90_000);
+  assert.equal(result.employment, 100_000);
   assert.equal(result.salaryCapped, true);
 });
 
@@ -159,6 +161,13 @@ test("부가세 신고기한 D-Day를 날짜 경계에서 일관되게 계산한
   assert.equal(deadlineBadge(-2), "2일 지남");
 });
 
+test("현재 부가세 확정신고 기한은 2026년 2기 2027년 1월 25일이다", () => {
+  assert.equal(CURRENT_VAT_FILING_DEADLINE.periodLabel, "2026년 2기 확정신고");
+  assert.equal(CURRENT_VAT_FILING_DEADLINE.deadline, "2027-01-25");
+  assert.equal(CURRENT_VAT_FILING_DEADLINE.sourceUrl.startsWith("https://www.nts.go.kr/"), true);
+  assert.equal(deadlineDaysRemaining(CURRENT_VAT_FILING_DEADLINE.deadline, new Date(2027, 0, 10)), 15);
+});
+
 test("종합소득세 누진세율은 구간 경계에서 세액이 역전되지 않는다", () => {
   assert.equal(calculateComprehensiveIncomeTax(-1), 0);
   assert.equal(calculateComprehensiveIncomeTax(14_000_000), 840_000);
@@ -215,7 +224,7 @@ test("미성년자 공제와 세대생략 20억원 경계가 계산기와 운영
 test("국민연금 하한과 천원 미만 절사는 다른 보험의 급여기준을 바꾸지 않는다", () => {
   const low = monthlySocialInsurance({ monthlySalaryWon: 200_000, role: "employee" });
   assert.equal(low.contributionBaseWon, 410_000);
-  assert.equal(low.nationalPension, 19_475);
+  assert.equal(low.nationalPension, 20_500);
   assert.equal(low.health, 7_190);
   assert.equal(monthlySocialInsurance({ monthlySalaryWon: 3_000_999, role: "employee" }).contributionBaseWon, 3_000_000);
   assert.equal(monthlySocialInsurance({ monthlySalaryWon: 0, role: "employee" }).nationalPension, 0);

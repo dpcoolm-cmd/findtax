@@ -2,7 +2,7 @@ import { buildCalculatorIntro } from "@/lib/seo/auto-content";
 import type { CalculatorSlug } from "@/lib/seo/calculators";
 import {
   NATIONAL_PENSION_MONTHLY_CAP_WON,
-  RATES_2026,
+  RATES_2027,
 } from "@/lib/calculators/social-insurance-2026";
 
 const ratePct = (rate: number) =>
@@ -59,7 +59,7 @@ const bodies: Record<CalculatorSlug, string> = {
 
   "4대보험":
     "국민연금·건강·장기요양·고용·산재 보험료는 보수월액 구간과 가입 유형에 따라 부담률이 정해집니다. " +
-    `본 계산기는 2026년 7월 참고 요율(국민연금 ${ratePct(RATES_2026.nationalPensionEmployee)}, 건강 ${ratePct(RATES_2026.healthEmployee)}, 장기요양=건강의 ${ratePct(RATES_2026.longTermCareOfHealthPremium)}, 고용 ${ratePct(RATES_2026.employmentEmployee)}, 산재 ${ratePct(RATES_2026.industrialEmployerOnly)} 사업주)을 월 급여에 곱한 간이 월액을 표로 보여 줍니다. ` +
+    `본 계산기는 2027년 1월 기준 요율(국민연금 ${ratePct(RATES_2027.nationalPensionEmployee)}, 건강 ${ratePct(RATES_2027.healthEmployee)}, 장기요양=건강의 ${ratePct(RATES_2027.longTermCareOfHealthPremium)}, 고용 ${ratePct(RATES_2027.employmentEmployee)}, 산재 ${ratePct(RATES_2027.industrialEmployerOnly)} 사업주)을 월 급여에 곱한 간이 월액을 표로 보여 줍니다. ` +
     `국민연금 기준소득월액에는 상한 ${NATIONAL_PENSION_MONTHLY_CAP_WON.toLocaleString("ko-KR")}원을 적용하며, 그 밖의 보수월액 상·하한·두루누리·특수형태근로 등은 반영하지 않습니다.`,
 
   주휴수당:
