@@ -75,7 +75,7 @@ const SITUATION_CONTENT: Record<string, SituationContent> = {
       { href: calculatorPath("연말정산"), label: "연금·IRP 절세 시뮬레이터" },
       { href: calculatorPath("종합소득세"), label: "종합소득세 계산기" },
       { href: situationPath("inheritance"), label: "상속·증여 판단 가이드" },
-      { href: "/consult", label: "세무사 상담 요청하기" },
+      { href: "/consult", label: "세무사 직접 확인 안내" },
     ],
   },
   inheritance: {
@@ -122,7 +122,7 @@ const SITUATION_CONTENT: Record<string, SituationContent> = {
       { href: calculatorPath("상속증여"), label: "상속·증여 사전 시뮬레이션" },
       { href: calculatorPath("양도세"), label: "양도세 비교 계산기" },
       { href: situationPath("income_tax"), label: "연금·IRP 절세 판단 가이드" },
-      { href: "/consult", label: "상속·증여 상담 요청하기" },
+      { href: "/consult", label: "세무사 직접 확인 안내" },
     ],
   },
   bookkeeping: {
@@ -162,14 +162,14 @@ const SITUATION_CONTENT: Record<string, SituationContent> = {
       {
         question: "기장 상담은 무료인가요?",
         answer:
-          "기본 연결은 무료로 가능하고, 실제 업무 범위와 견적은 상담 후 정리됩니다.",
+          "현재 FindTax 상담 매칭은 중지되었습니다. 상담 비용 및 업무 범위는 사무소에 직접 확인하세요.",
       },
     ],
     links: [
       { href: "/calculator/jangbu", label: "기장료 계산기" },
       { href: calculatorPath("부가세"), label: "부가세 계산기" },
       { href: calculatorPath("종합소득세"), label: "종합소득세 계산기" },
-      { href: "/consult", label: "기장 상담 요청하기" },
+      { href: "/consult", label: "세무사 직접 확인 안내" },
     ],
   },
   startup: {
@@ -216,7 +216,7 @@ const SITUATION_CONTENT: Record<string, SituationContent> = {
       { href: calculatorPath("부가세"), label: "부가세 계산기" },
       { href: "/calculator/jangbu", label: "기장료 계산기" },
       { href: situationPath("bookkeeping"), label: "기장 판단 가이드" },
-      { href: "/consult", label: "창업 세무 상담 요청하기" },
+      { href: "/consult", label: "세무사 직접 확인 안내" },
     ],
   },
   corporate_tax: {
@@ -263,7 +263,7 @@ const SITUATION_CONTENT: Record<string, SituationContent> = {
       { href: "/calculator/jangbu", label: "기장료 계산기" },
       { href: calculatorPath("퇴직금"), label: "퇴직금 계산기" },
       { href: situationPath("payroll"), label: "급여·4대보험 가이드" },
-      { href: "/consult", label: "법인 결산 상담 요청하기" },
+      { href: "/consult", label: "세무사 직접 확인 안내" },
     ],
   },
   payroll: {
@@ -310,7 +310,7 @@ const SITUATION_CONTENT: Record<string, SituationContent> = {
       { href: calculatorPath("4대보험"), label: "4대보험 계산기" },
       { href: calculatorPath("주휴수당"), label: "주휴수당 계산기" },
       { href: calculatorPath("퇴직금"), label: "퇴직금 계산기" },
-      { href: "/consult", label: "급여 세팅 상담 요청하기" },
+      { href: "/consult", label: "세무사 직접 확인 안내" },
     ],
   },
   audit: {
@@ -357,7 +357,7 @@ const SITUATION_CONTENT: Record<string, SituationContent> = {
       { href: situationPath("income_tax"), label: "종합소득세 가이드" },
       { href: situationPath("corporate_tax"), label: "법인세·결산 가이드" },
       { href: calculatorPath("종합소득세"), label: "종합소득세 계산기" },
-      { href: "/consult", label: "조사 대응 상담 요청하기" },
+      { href: "/consult", label: "세무사 직접 확인 안내" },
     ],
   },
   international: {
@@ -404,7 +404,7 @@ const SITUATION_CONTENT: Record<string, SituationContent> = {
       { href: calculatorPath("종합소득세"), label: "종합소득세 계산기" },
       { href: situationPath("income_tax"), label: "연금·IRP 절세 가이드" },
       { href: situationPath("inheritance"), label: "상속·증여 판단 가이드" },
-      { href: "/consult", label: "국제조세 상담 요청하기" },
+      { href: "/consult", label: "세무사 직접 확인 안내" },
     ],
   },
   restructuring: {
@@ -451,7 +451,7 @@ const SITUATION_CONTENT: Record<string, SituationContent> = {
       { href: calculatorPath("양도세"), label: "양도세 계산기" },
       { href: calculatorPath("상속증여"), label: "상속·증여 시뮬레이션" },
       { href: situationPath("corporate_tax"), label: "법인세·결산 가이드" },
-      { href: "/consult", label: "M&A 세무 상담 요청하기" },
+      { href: "/consult", label: "세무사 직접 확인 안내" },
     ],
   },
   rnd_credit: {
@@ -498,7 +498,7 @@ const SITUATION_CONTENT: Record<string, SituationContent> = {
       { href: situationPath("corporate_tax"), label: "법인세·결산 가이드" },
       { href: situationPath("payroll"), label: "급여·4대보험 가이드" },
       { href: calculatorPath("종합소득세"), label: "종합소득세 계산기" },
-      { href: "/consult", label: "세액공제 상담 요청하기" },
+      { href: "/consult", label: "세무사 직접 확인 안내" },
     ],
   },
 };
@@ -594,7 +594,7 @@ export default async function SituationPage({
         { href: calculatorPath("양도세"), label: "양도세 계산기" },
         { href: calculatorPath("상속증여"), label: "상속·증여 시뮬레이션" },
         { href: calculatorPath("연말정산"), label: "연금·IRP 절세 시뮬레이션" },
-        { href: "/consult", label: "세무사 상담 요청하기" },
+        { href: "/consult", label: "세무사 직접 확인 안내" },
       ],
     } satisfies SituationContent);
 

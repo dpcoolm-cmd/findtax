@@ -3,55 +3,27 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { LeadForm } from "@/components/LeadForm";
-import { FaqSection } from "@/components/SeoBlocks";
-import { breadcrumbJsonLd, faqJsonLd, buildMainFaq } from "@/lib/seo/auto-content";
+import { breadcrumbJsonLd } from "@/lib/seo/auto-content";
 import { absoluteUrl, ogImages } from "@/lib/seo/urls";
-import { buildTaxCaseHandoffText } from "@/lib/tax-cases/handoff";
-import { getTaxCaseByToken } from "@/lib/tax-cases/server";
 
 const path = "/consult";
 
 export const metadata: Metadata = {
-  title: "세무사 매칭 신청",
+  title: "세무사 직접 확인 안내",
   description:
-    "이름·연락처·지역·상담 내용을 남기면 세무사 매칭 담당자가 연락드립니다.",
+    "상담 매칭 신청은 중지되었습니다. 지역별 공개 세무사 정보와 공식 등록 정보를 확인해 주세요.",
   alternates: { canonical: absoluteUrl(path) },
   robots: { index: true, follow: true },
   openGraph: {
     images: ogImages(),
     url: absoluteUrl(path),
-    title: "세무사 무료 매칭 신청",
+    title: "세무사 직접 확인 안내",
     description:
-      "세무사 매칭 무료 상담 신청. 지역·상황을 남기면 담당자가 연락드립니다.",
+      "지역별 공개 정보를 확인하고 사무소에 직접 문의하세요.",
   },
 };
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-export default async function ConsultPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ case?: string }>;
-}) {
-  const url = absoluteUrl(path);
-  const faqs = buildMainFaq();
-  const { case: caseToken = "" } = await searchParams;
-  const taxCase = UUID_RE.test(caseToken)
-    ? await getTaxCaseByToken(caseToken)
-    : null;
-  const defaultSituation =
-    taxCase?.caseType === "gift"
-      ? "inheritance"
-      : taxCase?.caseType === "seller"
-        ? "international"
-        : taxCase?.caseType === "pension"
-          ? "income_tax"
-          : taxCase
-            ? "bookkeeping"
-            : undefined;
-  const caseSummary = taxCase ? buildTaxCaseHandoffText(taxCase) : undefined;
-
+export default function ConsultPage() {
   return (
     <>
       <JsonLd
@@ -60,7 +32,6 @@ export default async function ConsultPage({
           { name: "상담 신청", url: path },
         ])}
       />
-      <JsonLd data={faqJsonLd(faqs, url)} />
 
       <div className="app-shell-frame pb-24 pt-10 md:pb-28">
         <div className="space-y-10">
@@ -75,12 +46,11 @@ export default async function ConsultPage({
               <div className="space-y-4">
                 <SectionLabel>consultation</SectionLabel>
                 <h1 className="max-w-3xl text-[3.75rem] leading-[0.95] md:text-[5rem]">
-                  세무사 매칭 신청
+                  세무사 직접 확인 안내
                 </h1>
               </div>
               <p className="pt-2 text-right text-ink-muted">
-                지역과 상황을 남겨주시면 담당자가 확인 후 적합한 세무사를 연결해드립니다.
-                매칭 신청은 무료이며, 실제 상담·신고 비용은 연결된 세무사와 별도로 협의합니다.
+                현재 상담 매칭 신청은 중지되었습니다. 공개 정보를 확인한 뒤 사무소에 직접 문의해 주세요.
               </p>
             </div>
           </section>
@@ -88,21 +58,10 @@ export default async function ConsultPage({
           {/* 폼 */}
           <div className="mx-auto max-w-2xl">
             <div className="rounded-2xl border border-line bg-surface p-6 shadow-soft sm:p-8">
-              <LeadForm
-                mode="embedded"
-                defaultSituation={defaultSituation}
-                prefillMessage={
-                  taxCase
-                    ? "FindTax 진단 결과와 준비자료를 검토해 주세요."
-                    : undefined
-                }
-                taxCaseToken={taxCase?.token}
-                taxCaseSummary={caseSummary}
-              />
+              <LeadForm mode="embedded" />
             </div>
           </div>
 
-          <FaqSection items={faqs} />
         </div>
       </div>
     </>

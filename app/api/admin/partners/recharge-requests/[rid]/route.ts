@@ -21,7 +21,10 @@ export async function PATCH(
     return NextResponse.json({ error: "invalid_body" }, { status: 400 });
   }
   const status = (body as { status?: unknown }).status;
-  if (status !== "done" && status !== "cancelled" && status !== "pending") {
+  if (status === "done" || status === "pending") {
+    return NextResponse.json({ error: "partner_program_paused" }, { status: 503 });
+  }
+  if (status !== "cancelled") {
     return NextResponse.json({ error: "invalid_status" }, { status: 400 });
   }
 

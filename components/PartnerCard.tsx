@@ -3,7 +3,6 @@
 import { BadgeCheck } from "lucide-react";
 import type { VerifiedPartner } from "@/lib/partners-directory";
 import { surnameAvatarBgClass } from "@/lib/avatar-surname-color";
-import { useLeadExperience } from "@/components/lead-experience-context";
 
 function avatarLetter(partner: VerifiedPartner): string {
   const name = partner.representativeName?.trim() || partner.officeName;
@@ -25,7 +24,6 @@ function specialtyTone(specialty: string): string {
 }
 
 export function PartnerCard({ partner }: { partner: VerifiedPartner }) {
-  const { open } = useLeadExperience();
   const avatarBg = surnameAvatarBgClass(
     partner.representativeName?.trim() || partner.officeName,
   );
@@ -35,7 +33,6 @@ export function PartnerCard({ partner }: { partner: VerifiedPartner }) {
       <div className="flex items-center gap-1.5 bg-brand px-4 py-1.5 text-center text-xs font-bold text-ink">
         <BadgeCheck size={14} />
         FindTax 인증 파트너
-        {partner.isFounder ? <span className="ml-1 font-extrabold">· 파운더</span> : null}
       </div>
 
       <div className="p-4 sm:p-5">
@@ -72,21 +69,9 @@ export function PartnerCard({ partner }: { partner: VerifiedPartner }) {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            open({
-              sido: partner.sido,
-              sigungu: partner.sigungu,
-            })
-          }
-          className="mt-4 w-full rounded-xl bg-brand py-3 text-center text-sm font-bold text-ink transition-colors hover:bg-brand-light"
-        >
-          무료 상담 신청
-        </button>
 
         <p className="mt-3 text-[11px] text-[#9ca3af]">
-          FindTax가 자격을 확인한 인증 파트너입니다. 신청하시면 담당자가 확인 후 연결해 드립니다.
+          자격 증빙 심사를 거쳐 등록된 프로필입니다. 현재 상담 매칭은 중지되었습니다. 필요한 경우 공식 등록 정보를 확인한 뒤 사무소에 직접 문의하세요.
         </p>
       </div>
     </article>
