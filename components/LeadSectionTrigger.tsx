@@ -23,8 +23,7 @@ export function LeadSectionTrigger() {
           전문가에게 확인하세요.
         </h2>
         <p className="mt-4 max-w-2xl text-base leading-7 text-white/65">
-          상황과 지역을 남기면 상담에 필요한 내용을 정리해 적합한 세무사 연결을
-          도와드립니다.
+          현재 상담 연결 신청은 중지되었습니다. 지역별 공개 정보를 확인하고 사무소에 직접 문의하세요.
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
@@ -33,7 +32,7 @@ export function LeadSectionTrigger() {
           onClick={() => open({})}
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand px-6 text-base font-bold text-brand-dark hover:bg-brand-light"
         >
-          무료 상담 신청
+          지역별 세무사 정보 보기
           <ArrowRight size={18} />
         </button>
         <Link

@@ -58,8 +58,6 @@ export function CalculatorConsultCta({
       : null;
 
   const title = titleOverride ?? dyn?.title ?? bandCopy.title;
-  const subtitle = subtitleOverride ?? dyn?.subtitle;
-  const buttonLabel = buttonLabelOverride ?? dyn?.buttonLabel ?? bandCopy.buttonLabel;
 
   return (
     <>
@@ -68,7 +66,7 @@ export function CalculatorConsultCta({
         <TaxRulesBadge />
       </div>
       <p className="mt-3 text-sm font-medium text-neutral-900">{title}</p>
-      {subtitle ? <p className="mt-2 text-sm text-neutral-600">{subtitle}</p> : null}
+      <p className="mt-2 text-sm text-neutral-600">현재 상담 매칭은 중지되었습니다. 공개 정보에서 사무소를 직접 확인해 주세요.</p>
       <button
         type="button"
         disabled={disabled}
@@ -89,7 +87,7 @@ export function CalculatorConsultCta({
         }}
         className="mt-5 w-full rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
       >
-        {buttonLabel}
+        지역별 세무사 정보 보기
       </button>
       {!disabled && emailCapture ? (
         <ResultEmailCapture calculatorLabel={calculatorLabel} summary={resultSummary ?? null} />

@@ -16,7 +16,6 @@ export function StickyPageLeadSection({
   defaultMessage?: string;
 }) {
   const { open } = useLeadExperience();
-  const bookkeepingCta = defaultSituation === "bookkeeping";
 
   return (
     <section
@@ -43,7 +42,7 @@ export function StickyPageLeadSection({
           }
           className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-6 text-sm font-semibold text-ink hover:bg-brand-light"
         >
-          {bookkeepingCta ? "기장 상담 연결하기" : "세무사에게 한 번 더 확인하기"}
+          지역별 세무사 정보 보기
         </button>
       </div>
     </section>
