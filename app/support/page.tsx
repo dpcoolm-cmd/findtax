@@ -41,9 +41,9 @@ export default function SupportPage() {
               로그인 문제, 화면 오류, 계산기 불편, 기능 제안 같은 운영 문의를 남길 수 있습니다.
               세무 해석이나 절세 상담은{" "}
               <Link href="/consult" className="underline underline-offset-4 hover:text-ink">
-                상담 신청
+                세무사 직접 확인 안내
               </Link>
-              으로 분리해 두었습니다.
+              에서 확인한 뒤 사무소에 직접 문의해 주세요.
             </p>
           </div>
         </section>

@@ -120,11 +120,11 @@ export function BlogPostCta({
           }
           className="inline-flex min-h-12 items-center justify-center rounded-xl border border-neutral-300 bg-white px-5 text-sm font-bold text-neutral-900 transition hover:border-neutral-900"
         >
-          세무사 상담 신청
+          세무사 직접 확인 안내
         </Link>
       </div>
       <p className="mt-3 text-xs leading-5 text-neutral-500">
-        계산 결과만으로 판단이 어려우면 상담 신청에서 상황을 남겨 주세요. 지역별 세무사는{" "}
+        계산 결과만으로 판단이 어려우면 공식 등록 정보를 확인한 뒤 사무소에 직접 문의하세요. 지역별 세무사는{" "}
         <Link href="/region" className="font-semibold underline underline-offset-4">
           지역 세무사 찾기
         </Link>

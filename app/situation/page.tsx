@@ -144,11 +144,11 @@ export default function SituationIndexPage() {
             <div>
               <h2 className="text-xl font-bold text-ink">어느 상황인지 애매하다면?</h2>
               <p className="mt-1 text-sm text-ink-muted">
-                상담 신청에 상황을 간단히 남겨주시면 담당자가 확인 후 적합한 세무사 연결을 도와드립니다.
+                지역별 공개 세무사 정보를 확인하고 필요한 경우 사무소에 직접 문의하세요. 현재 FindTax 상담 매칭은 중지되었습니다.
               </p>
             </div>
             <Link href="/consult" className="btn-primary mt-4 sm:mt-0">
-              무료 매칭 신청
+              세무사 직접 확인 안내
             </Link>
           </section>
         </div>

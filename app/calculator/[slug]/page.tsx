@@ -266,7 +266,7 @@ export default async function CalculatorPage({
                 전체 계산기 보기
               </Link>
               <Link href="/consult" className="btn-secondary text-sm font-bold">
-                세무사 상담 신청
+                세무사 직접 확인 안내
               </Link>
             </div>
           </section>

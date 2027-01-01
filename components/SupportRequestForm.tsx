@@ -157,8 +157,8 @@ export function SupportRequestForm() {
       </label>
 
       <div className="rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-4 text-sm leading-relaxed text-neutral-600">
-        세무 해석이나 절세 상담은 이 페이지보다 <strong className="font-semibold text-neutral-800">상담 신청</strong>으로
-        남겨 주시는 편이 더 빠릅니다. 이 페이지는 로그인, 오류, 계산기 불편, 기능 제안 같은 서비스 운영 문의용입니다.
+        세무 해석이나 절세 상담은 공식 등록 정보를 확인한 뒤 사무소에 직접 문의해 주세요.
+        이 페이지는 로그인, 오류, 계산기 불편, 기능 제안 같은 서비스 운영 문의용입니다.
       </div>
 
       {done ? (

@@ -43,7 +43,7 @@ export async function generateMetadata({
   const guide = getRegionGuide(sido, sigungu);
   const desc = guide
     ? `${sido} ${sigungu} 세무사 찾기와 지역 세무 이슈(${guide.issues.join(", ")}) 상담 정보를 확인할 수 있습니다.`
-    : `${sido} ${sigungu} 지역 세무사 목록과 상담 요청 정보를 확인할 수 있습니다.`;
+    : `${sido} ${sigungu} 지역 세무사 공개 목록과 직접 문의 정보를 확인할 수 있습니다.`;
 
   return {
     title: `${sido} ${sigungu} 세무사 찾기`,
@@ -122,7 +122,7 @@ export default async function RegionSigunguPage({
           <div className="mt-4 rounded-xl border border-brand/20 bg-brand-light/40 px-4 py-4 text-sm text-neutral-700">
             <p className="font-semibold text-brand">{matchedSituation.label} 흐름에서 이어진 페이지예요.</p>
             <p className="mt-1">
-              지금은 {sido} {sigungu} 안에서 이 이슈를 다뤄본 세무사를 찾는 단계예요. 상담 요청을 남기면 같은 문맥으로 바로 이어집니다.
+              지금은 {sido} {sigungu} 안에서 이 이슈를 다뤄본 세무사를 찾는 단계예요. 필요한 경우 공식 등록 정보를 확인한 뒤 직접 문의하세요.
             </p>
           </div>
         ) : null}
@@ -170,7 +170,7 @@ export default async function RegionSigunguPage({
               </span>
             </h2>
             <p className="mt-1 text-sm text-neutral-600">
-              FindTax가 자격을 확인한 {sido} {sigungu} 파트너 세무사입니다. 무료 상담 신청 시 우선 연결해 드립니다.
+              FindTax가 자격을 확인한 {sido} {sigungu} 파트너 세무사입니다. 현재 상담 매칭 신청은 중지되었습니다.
             </p>
             <ul className="mt-4 flex flex-col gap-4">
               {verifiedPartners.map((partner) => (
@@ -188,8 +188,8 @@ export default async function RegionSigunguPage({
           </h2>
           <p className="mt-1 text-sm text-neutral-600">
             {verifiedPartners.length > 0
-              ? "아래는 공개 등록된 지역 세무사 사무소 정보입니다. 사무소로 직접 문의하거나, 위 FindTax 인증 파트너에게 무료 상담을 신청할 수 있어요."
-              : "아래는 공개 등록된 지역 세무사 사무소 정보입니다. FindTax 인증 파트너 무료 상담은 아래 ‘전문가 무료 상담 받기’에서 신청하실 수 있어요."}
+              ? "아래는 공개 등록된 지역 세무사 사무소 정보입니다. 공식 등록 정보를 확인한 후 사무소에 직접 문의하세요."
+              : "아래는 공개 등록된 지역 세무사 사무소 정보입니다. 필요한 경우 공식 등록 정보를 확인한 뒤 사무소에 직접 문의하세요."}
           </p>
           {res.isEmpty ? (
             <p className="mt-4 rounded-xl bg-brand-light p-4 text-sm shadow-md">
@@ -208,17 +208,17 @@ export default async function RegionSigunguPage({
 
         <section className="mt-10 rounded-xl border border-brand/30 bg-brand-light/40 p-5 shadow-md">
           <p className="text-base font-bold text-brand-dark">
-            FindTax 인증 파트너에게 무료 상담받기
+            세무사 정보를 직접 확인하세요
           </p>
           <p className="mt-2 text-sm font-medium text-neutral-700">
-            {sido} {sigungu} 상황에 맞는 FindTax 인증 세무사를 무료로 매칭해 드립니다. 해당 지역 파트너가 아직 없으면 인접 지역에서 연결해 드려요.
+            {sido} {sigungu} 공개 사무소 정보를 확인하고 직접 문의할 수 있습니다. 현재 FindTax 상담 매칭은 중지되었습니다.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               href="/consult"
               className="inline-flex items-center justify-center rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-ink shadow-md hover:bg-brand-light"
             >
-              전문가 무료 상담 받기
+              세무사 직접 확인 안내
             </Link>
             <Link
               href={calculatorPath("종합소득세")}

@@ -108,7 +108,7 @@ export default async function RegionIndexPage() {
           {[
             ["1", "지역 선택", "시·도와 구·군을 선택합니다."],
             ["2", "세무사 비교", "전문 분야와 기본 정보를 확인합니다."],
-            ["3", "매칭 신청", "맞는 전문가가 있으면 상담 연결을 요청합니다."],
+            ["3", "직접 문의", "공식 등록 정보를 확인한 뒤 사무소에 직접 문의합니다."],
           ].map(([step, title, body]) => (
             <li key={step} className="border-t border-line pt-4">
               <span className="inline-flex items-center gap-2 text-xs font-bold text-brand-dark">

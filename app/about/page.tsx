@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "FindTax 소개",
-  description: "세금 판단 도구와 세무사 연결을 제공하는 FindTax의 운영 목적과 콘텐츠 작성 기준을 안내합니다.",
+  description: "세금 판단 도구와 공개 세무사 정보를 제공하는 FindTax의 운영 목적과 콘텐츠 작성 기준을 안내합니다.",
   alternates: { canonical: "/about" },
 };
 

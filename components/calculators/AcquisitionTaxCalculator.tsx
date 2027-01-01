@@ -175,7 +175,7 @@ export function AcquisitionTaxCalculator() {
         href="/consult"
         className="mt-6 flex w-full items-center justify-center rounded-xl bg-[#0f3460] py-3 text-sm font-bold text-white hover:bg-[#0a2848]"
       >
-        법무사·세무사 무료 상담받기
+        세무사 직접 확인 안내
       </Link>
     </div>
   );
