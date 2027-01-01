@@ -45,6 +45,10 @@ yarn-error.log*
 tmp_code_sandbox_light/
 /tmp/
 
+# 로컬 개발 서버 로그(사설 IP·로컬 경로 포함 가능)
+.codex-*.log
+.dev-server.log
+
 # Claude Code 로컬 설정 (API 키 포함 가능)
 .claude/settings.local.json
 
