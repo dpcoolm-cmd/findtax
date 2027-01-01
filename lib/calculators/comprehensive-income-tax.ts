@@ -3,7 +3,8 @@ import { COMPREHENSIVE_INCOME_TAX_REFERENCE_YEAR } from "../../config/tax-displa
 /**
  * 종합소득세 — 산출세액(과세표준 기준) 간이 계산
  *
- * - **2026년 기준** 소득세법 제55조 제1항 과세표준별 산출세율·누진공제(원 미만 절사).
+ * - **2027년 1월 1일 시행 기준** 소득세법 제55조 제1항 과세표준별 산출세율·누진공제(원 미만 절사).
+ * - 2026년 12월 22일 공포된 개정 소득세법(법률 제22151호)에서도 제55조 제1항 기본세율 6~45% 8단계는 그대로다.
  * - 국세청 세율표: https://d.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7667&mi=2227
  * - **정식 신고용 아님**: 세액공제·분리과세·종합한도초과과세·조세특례·기타경비 한도 등 미반영.
  *
@@ -19,7 +20,7 @@ export type ComprehensiveIncomeTaxBracket = {
   deduction: number;
 };
 
-/** 과세표준 구간(이하) — 2026 산출세율·누진공제 */
+/** 과세표준 구간(이하) — 2027년 산출세율·누진공제(2026년과 동일) */
 export const COMPREHENSIVE_INCOME_TAX_BRACKETS: readonly ComprehensiveIncomeTaxBracket[] = [
   { upper: 14_000_000, rate: 0.06, deduction: 0 },
   { upper: 50_000_000, rate: 0.15, deduction: 1_260_000 },
