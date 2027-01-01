@@ -12,8 +12,8 @@ function requestHostHeader(req: Request): string | null {
   return req.headers.get("host");
 }
 
-const PLANS = new Set<string>(["FREE", "STANDARD", "PREMIUM"]);
-type Plan = "FREE" | "STANDARD" | "PREMIUM";
+const PLANS = new Set<string>(["FREE"]);
+type Plan = "FREE";
 
 const ALLOWED_SPECIALTIES = new Set([
   "종합소득세",

@@ -9,7 +9,7 @@ export const metadata = {
 const reasonCopy: Record<string, string> = {
   login: "대시보드 이용을 위해 로그인이 필요합니다.",
   no_profile: "파트너 신청 정보가 없습니다. 아래 양식으로 입점 신청을 완료해 주세요.",
-  pending: "관리자 승인 대기 중입니다. 승인 완료 후 대시보드에서 리드를 확인할 수 있습니다.",
+  pending: "관리자 승인 대기 중입니다. 신청 상태는 대시보드에서 확인할 수 있습니다.",
   rejected: "신청이 반려되었습니다. 안내 메일 또는 고객센터를 확인해 주세요.",
   admin_login: "관리자 페이지 접근을 위해 로그인해 주세요.",
 };
@@ -35,7 +35,7 @@ export default async function PartnerApplyPage({
       </nav>
       <h1 className="mt-4 text-2xl font-bold text-brand">세무·회계 전문가 입점</h1>
       <p className="mt-2 text-sm text-neutral-600">
-        findtax.kr 파트너로 등록하고 리드 매칭·포인트 정산 혜택을 받으세요.
+        자격 증빙을 제출하고 무료 전문가 프로필 등록을 신청하세요. 등록은 자발적이며 검토 후 승인됩니다. 상담 연결·수임은 보장하지 않습니다.
       </p>
       {notice ? (
         <div className="mt-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">

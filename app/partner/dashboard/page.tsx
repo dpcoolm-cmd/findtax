@@ -18,15 +18,12 @@ export default function PartnerDashboardPage() {
       </nav>
       <h1 className="mt-4 text-2xl font-bold text-brand">파트너 대시보드</h1>
       <p className="mt-2 text-sm text-neutral-600">
-        이름·연락처·상세 상담 내용은 Unlock 시점에 포인트가 차감됩니다.
+        무료 전문가 프로필 신청 상태를 확인하세요. 상담 매칭 및 연락처 열람은 중지되었습니다.
       </p>
       <div className="mt-8">
         <PartnerDashboardClient />
       </div>
       <p className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-2 text-center text-sm">
-        <Link href="/partner/pricing" className="font-medium text-brand hover:underline">
-          요금제 안내
-        </Link>
         <Link href="/partner/apply" className="font-medium text-brand hover:underline">
           입점 신청으로 이동
         </Link>

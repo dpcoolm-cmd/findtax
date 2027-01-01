@@ -45,7 +45,7 @@ export function PartnerLoginForm() {
     } catch { setMessage("Google 로그인에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."); setBusy(false); }
   }
   return <div className="mt-6 space-y-5">
-    <p className="text-sm text-neutral-600">기존 계정은 로그인 후 신청 상태와 배정된 상담을 확인할 수 있습니다. 처음 방문했다면 회원가입 후 자격 정보를 제출해 주세요.</p>
+    <p className="text-sm text-neutral-600">기존 계정은 로그인 후 등록 신청 상태를 확인할 수 있습니다. 처음 방문했다면 회원가입 후 자격 정보를 제출해 주세요.</p>
     <div className="flex flex-wrap gap-2">{([["login", "로그인"], ["signup", "회원가입"], ["link", "이메일 링크 로그인"]] as const).map(([value, label]) => <button key={value} type="button" disabled={busy} aria-pressed={mode === value} className={`rounded-lg border px-3 py-2 ${mode === value ? "bg-brand font-bold" : "bg-white"}`} onClick={() => { setMode(value); setMessage(""); }}>{label}</button>)}</div>
     <form onSubmit={submit} className="space-y-4">
       <label className="block">이메일<input type="email" name="email" spellCheck={false} autoComplete="email" required disabled={busy} value={email} onChange={e => setEmail(e.target.value)} className="mt-1 w-full rounded-lg border p-3" /></label>
@@ -54,6 +54,6 @@ export function PartnerLoginForm() {
     </form>
     <button type="button" disabled={busy} onClick={() => void google()} className="w-full rounded-lg border p-3">Google로 계속하기</button>
     {message && <p role="status" className="rounded-lg bg-neutral-100 p-3 text-sm">{message}</p>}
-    <p className="text-sm"><Link href="/partner/pricing" className="underline">열람 비용 안내</Link> · <Link href="/support" className="underline">로그인 문제 문의</Link></p>
+    <p className="text-sm"><Link href="/partner/pricing" className="underline">무료 등록 안내</Link> · <Link href="/support" className="underline">로그인 문제 문의</Link></p>
   </div>;
 }

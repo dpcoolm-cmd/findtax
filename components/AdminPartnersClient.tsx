@@ -51,10 +51,6 @@ export function AdminPartnersClient() {
   const [recharges, setRecharges] = useState<RechargeReqRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [adjustPartner, setAdjustPartner] = useState<PartnerRow | null>(null);
-  const [adjustAmount, setAdjustAmount] = useState("");
-  const [adjustReason, setAdjustReason] = useState("");
-  const [adjustBusy, setAdjustBusy] = useState(false);
 
   const loadPartners = useCallback(async () => {
     setError(null);
@@ -167,48 +163,7 @@ export function AdminPartnersClient() {
     }
   }
 
-  async function submitAdjust() {
-    if (!adjustPartner) return;
-    const amt = Number.parseInt(adjustAmount.replace(/\D/g, ""), 10);
-    const reason = adjustReason.trim();
-    if (!Number.isFinite(amt) || amt <= 0) {
-      setError("충전 금액은 1 이상의 숫자여야 합니다.");
-      return;
-    }
-    if (reason.length < 2) {
-      setError("사유를 입력해 주세요.");
-      return;
-    }
-    setAdjustBusy(true);
-    setError(null);
-    try {
-      const supabase = createBrowserClient();
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData.session?.access_token;
-      if (!token) return;
-      const res = await fetch(`/api/admin/partners/${adjustPartner.id}/adjust-points`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ amount: amt, reason }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(j.error ?? "충전 실패");
-        return;
-      }
-      setAdjustPartner(null);
-      setAdjustAmount("");
-      setAdjustReason("");
-      await load();
-    } finally {
-      setAdjustBusy(false);
-    }
-  }
-
-  async function markRechargeDone(id: string, status: "done" | "cancelled") {
+  async function markRechargeDone(id: string, status: "cancelled") {
     const supabase = createBrowserClient();
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData.session?.access_token;
@@ -319,66 +274,17 @@ export function AdminPartnersClient() {
       </section>
 
       <section>
-        <h2 className="text-sm font-bold text-neutral-900">승인 파트너 · 포인트 수동 충전</h2>
-        <p className="mt-1 text-xs text-neutral-600">
-          금액·사유는 <code className="rounded bg-neutral-100 px-1">rpc_admin_adjust_points</code>로
-          즉시 반영됩니다.
-        </p>
-        <div className="mt-2 overflow-x-auto rounded-xl border border-neutral-200 bg-white">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-neutral-50 text-xs uppercase text-neutral-500">
-              <tr>
-                <th className="px-3 py-2">사무소</th>
-                <th className="px-3 py-2">지역</th>
-                <th className="px-3 py-2">포인트</th>
-                <th className="px-3 py-2">구분</th>
-                <th className="px-3 py-2">액션</th>
-              </tr>
-            </thead>
-            <tbody>
-              {approved.map((p) => (
-                <tr key={p.id} className="border-t border-neutral-100">
-                  <td className="px-3 py-2 font-medium text-neutral-900">{p.office_name}</td>
-                  <td className="px-3 py-2">
-                    {p.sido} {p.sigungu}
-                  </td>
-                  <td className="px-3 py-2 font-mono text-xs">
-                    {p.points_balance.toLocaleString("ko-KR")}P
-                  </td>
-                  <td className="px-3 py-2 text-xs">
-                    {p.is_founder ? "Founder" : "일반"}
-                  </td>
-                  <td className="px-3 py-2">
-                    <button
-                      type="button"
-                      className="rounded-lg border border-brand bg-brand-light/40 px-2 py-1 text-xs font-semibold text-brand hover:bg-brand-light"
-                      onClick={() => {
-                        setError(null);
-                        setAdjustPartner(p);
-                        setAdjustAmount("");
-                        setAdjustReason("");
-                      }}
-                    >
-                      포인트 수동 충전
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {approved.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-neutral-500">
-              승인된 파트너가 없습니다.
-            </p>
-          ) : null}
-        </div>
+        <h2 className="text-sm font-bold text-neutral-900">승인된 전문가 프로필</h2>
+        <p className="mt-1 text-xs text-neutral-600">유료 프로그램 및 포인트 충전은 중지되었습니다.</p>
+        {approved.length === 0 ? <p className="p-3 text-sm text-neutral-500">승인된 파트너가 없습니다.</p> : (
+          <ul className="mt-2 space-y-2">{approved.map(p => <li key={p.id} className="rounded-lg border p-3 text-sm">{p.office_name} · {p.sido} {p.sigungu}</li>)}</ul>
+        )}
       </section>
 
       <section>
         <h2 className="text-sm font-bold text-neutral-900">포인트 충전 신청 (무통장)</h2>
         <p className="mt-1 text-xs text-neutral-600">
-          파트너가 제출한 입금·세금계산서 정보입니다. 입금 확인 후 위에서 수동 충전하고 [처리완료]를
-          누르세요. (대기 {pendingRechargeCount}건)
+          기존 충전 기록 확인 및 취소 전용입니다. 새 충전과 처리완료는 중지되었습니다. (대기 {pendingRechargeCount}건)
         </p>
         <div className="mt-2 overflow-x-auto rounded-xl border border-neutral-200 bg-white">
           <table className="min-w-full text-left text-sm">
@@ -424,13 +330,7 @@ export function AdminPartnersClient() {
                   <td className="px-3 py-2">
                     {r.status === "pending" ? (
                       <div className="flex flex-col gap-1">
-                        <button
-                          type="button"
-                          className="rounded bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
-                          onClick={() => void markRechargeDone(r.id, "done")}
-                        >
-                          처리완료
-                        </button>
+
                         <button
                           type="button"
                           className="rounded border border-neutral-200 px-2 py-1 text-[11px] font-medium hover:bg-neutral-50"
@@ -455,54 +355,6 @@ export function AdminPartnersClient() {
         </div>
       </section>
 
-      {adjustPartner ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
-            <h3 className="text-lg font-bold text-neutral-900">포인트 수동 충전</h3>
-            <p className="mt-1 text-sm text-neutral-600">{adjustPartner.office_name}</p>
-            <label className="mt-4 block text-sm">
-              <span className="font-medium">충전 포인트 (P)</span>
-              <input
-                className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2"
-                inputMode="numeric"
-                value={adjustAmount}
-                onChange={(e) => setAdjustAmount(e.target.value.replace(/\D/g, ""))}
-              />
-            </label>
-            <label className="mt-3 block text-sm">
-              <span className="font-medium">사유 (원장에 기록)</span>
-              <textarea
-                className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"
-                rows={3}
-                value={adjustReason}
-                onChange={(e) => setAdjustReason(e.target.value)}
-                placeholder="예: 무통장 입금 확인 2026-04-19"
-              />
-            </label>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                className="rounded-lg border border-neutral-200 px-3 py-2 text-sm hover:bg-neutral-50"
-                onClick={() => setAdjustPartner(null)}
-              >
-                닫기
-              </button>
-              <button
-                type="button"
-                disabled={adjustBusy}
-                className="rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-ink hover:bg-brand-light disabled:opacity-50"
-                onClick={() => void submitAdjust()}
-              >
-                {adjustBusy ? "처리 중…" : "즉시 충전"}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }
