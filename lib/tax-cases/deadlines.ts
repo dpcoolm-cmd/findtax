@@ -1,8 +1,9 @@
 export const CURRENT_VAT_FILING_DEADLINE = {
-  periodLabel: "2026년 1기 확정신고",
-  deadline: "2026-07-27",
+  periodLabel: "2026년 2기 확정신고",
+  deadline: "2027-01-25",
+  // 국세청 신고납부기한: 제2기 확정신고는 다음 해 1.1.~1.25. (2026.12.26 확인)
   sourceUrl:
-    "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?bbsId=1028&mi=2201&nttSn=1352987",
+    "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2273&cntntsId=7693",
 } as const;
 
 const DAY_MS = 86_400_000;
