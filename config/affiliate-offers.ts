@@ -172,6 +172,8 @@ export const AFFILIATE_OFFERS: AffiliateOffer[] = [
     advertiser: "마이리얼트립",
     url: "https://myrealt.rip/1LWca76",
     enabled: true,
+    // 일본 쇼핑 쿠폰 허브 글 하단에도 노출(상단 고지·카드 1개는 템플릿 자동).
+    slugs: ["일본-쇼핑-쿠폰-면세-환급-허브"],
     eyebrow: "광고 · 일본 여행 준비",
     title: "면세 한도 확인했다면, 일본 투어·티켓도 미리 챙기세요",
     description:
